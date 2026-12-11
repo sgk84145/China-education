@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>중어 스파르타 11주 | Daily Guide Edition</title>
+
+  <!-- iPad / iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="중어 스파르타" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <!-- Inline SVG App Icon for iPad Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234F46E5'/%3E%3Ctext x='90' y='118' font-family='sans-serif' font-size='88' font-weight='700' fill='white' text-anchor='middle'%3E%E4%B8%AD%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA'
+            },
+            accent: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              500: '#F43F5E',
+              600: '#E11D48'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            zh: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-zh {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .pitch-path-animate {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawPitch 0.6s ease-out forwards;
+    }
+    @keyframes drawPitch {
+      to { stroke-dashoffset: 0; }
+    }
+    /* Safe area padding for iPad/iPhone PWA */
+    .pb-safe {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Settings / Backup Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">백업 및 학습 설정</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Start Date -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">1일차 시작 날짜 (기본: 2026-12-12)</label>
+          <div class="flex gap-2">
+            <input id="setting-start-date" type="date" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" />
+            <button onclick="saveStartDate()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">적용</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">78일 전체 커리큘럼의 날짜가 이 시작일 기준으로 자동 계산됩니다.</p>
+        </div>
+
+        <!-- TTS Test -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-800">중국어 원어민 음성(TTS) 테스트</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">아이패드 무음 모드를 해제하고 테스트하세요.</p>
+          </div>
+          <button onclick="speakChinese('你好！欢迎来到中文学习。', 0.85)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-brand-600 text-xs font-semibold shrink-0">
+            🔊 테스트
+          </button>
+        </div>
+
+        <!-- JSON Backup & Restore -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-700">학습 기록 JSON 백업 및 복원 (아이패드 권장)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportProgressJSON()" class="px-3 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-semibold">
+              ⬇ 기록 파일 내보내기
+            </button>
+            <label class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold text-center cursor-pointer">
+              ⬆ 기록 파일 불러오기
+              <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Danger Zone: Reset -->
+        <div class="pt-3 border-t border-slate-200">
+          <p class="text-xs font-bold text-rose-600 mb-2">학습 기록 초기화</p>
+          <div id="reset-confirm-box" class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">모든 진도, 어휘, 오답노트가 삭제됩니다.</span>
+            <button onclick="showResetConfirm()" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold shrink-0">초기화</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Desktop / iPad Landscape Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
+      <div class="p-5 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-zh font-bold text-lg shadow-sm">
+            中
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-sm leading-tight">중어 스파르타 11주</h1>
+            <p class="text-[11px] text-brand-600 font-semibold mt-0.5">Daily Guide Edition</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="desktop-nav"></nav>
+
+      <div class="p-4 m-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 font-medium">전체 78일 진도</span>
+          <span id="sidebar-day-progress" class="font-bold text-brand-600">0 / 78일</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sidebar-day-bar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <button onclick="openSettingsModal()" class="w-full py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          ⚙ 백업 / 설정
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile / iPad Portrait Top Bar -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-zh font-bold text-sm">
+          中
+        </div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 text-sm leading-tight">중어 스파르타 11주</h1>
+          <p id="mobile-header-sub" class="text-[11px] text-brand-600 font-semibold">Day 1 / 78</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobile-dday-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-accent-50 text-accent-600 border border-accent-100">D-78</span>
+        <button onclick="openSettingsModal()" class="p-2 rounded-lg bg-slate-100 text-slate-600" aria-label="설정">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 min-w-0 pb-24 md:pb-12">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
+        <!-- View 1: 오늘의 미션 (Default Home) -->
+        <section id="view-today" class="app-view space-y-5"></section>
+
+        <!-- View 2: 78일 전체 커리큘럼 -->
+        <section id="view-syllabus" class="app-view hidden space-y-5"></section>
+
+        <!-- View 3: 성조·병음 도감 -->
+        <section id="view-lab" class="app-view hidden space-y-5"></section>
+
+        <!-- View 4: 단어장 & 오답노트 -->
+        <section id="view-vault" class="app-view hidden space-y-5"></section>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 pt-1.5 pb-safe flex items-center justify-around" id="mobile-nav"></nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, TONE/PINYIN REFERENCE DATA & 78-DAY CURRICULUM
+    // =========================================================================
+
+    const STORAGE_KEY = 'mandarin_sparta_daily_guide_v2';
+
+    const NAV_ITEMS = [
+      { id: 'today', label: '오늘의 미션', short: '오늘 미션', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>` },
+      { id: 'syllabus', label: '78일 전체 커리큘럼', short: '78일 일정', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>` },
+      { id: 'lab', label: '성조·병음 도감', short: '발음 도감', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>` },
+      { id: 'vault', label: '단어장 & 오답노트', short: '단어·오답', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>` }
+    ];
+
+    const STEP_META = [
+      { num: 1, key: 's1', minutes: 60, title: '핵심 이론 + 오늘의 어휘', short: '이론·어휘', btn: 'Step 1 학습 열기 →' },
+      { num: 2, key: 's2', minutes: 60, title: '듣기 + 섀도잉 훈련', short: '듣기·섀도잉', btn: 'Step 2 훈련 시작 →' },
+      { num: 3, key: 's3', minutes: 40, title: '텍스트 읽기 + 병음 타이핑', short: '읽기·타이핑', btn: 'Step 3 실전 시작 →' },
+      { num: 4, key: 's4', minutes: 20, title: '백지 복습 + 데일리 통과 테스트', short: '통과 테스트', btn: 'Step 4 테스트 응시 →' }
+    ];
+
+    const PHASES = [
+      { id: 1, name: 'Phase 1 · 발음·성조 체화 & 핵심 150어휘', weeks: '1~2주차', range: [1, 14], badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      { id: 2, name: 'Phase 2 · 기초 문법 프레임 & HSK 1~2급', weeks: '3~5주차', range: [15, 35], badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { id: 3, name: 'Phase 3 · HSK 3급 완성 & 중자막 영상 입문', weeks: '6~8주차', range: [36, 56], badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+      { id: 4, name: 'Phase 4 · HSK 4급 확장 & 실전 미디어 훈련', weeks: '9~11주차', range: [57, 78], badge: 'bg-rose-50 text-rose-700 border-rose-200' }
+    ];
+
+    const TONES_DATA = [
+      { id: 1, name: '1성 (阴平)', scale: '솔 → 솔 (55)', color: '#3B82F6', pinyin: 'mā', hanzi: '妈', meaning: '엄마', path: 'M 40 30 L 260 30', freqs: [392, 392], duration: 0.55, tip: '가장 높은 음 "솔"에서 끝까지 평평하고 길게 뺍니다. 생각보다 한 톤 높게 시작하세요.' },
+      { id: 2, name: '2성 (阳平)', scale: '미 → 솔 (35)', color: '#10B981', pinyin: 'má', hanzi: '麻', meaning: '삼 / 저리다', path: 'M 40 110 Q 150 90 260 30', freqs: [330, 392], duration: 0.48, tip: '"미"에서 "솔"로 되묻듯("뭐?") 경쾌하고 빠르게 끌어올립니다.' },
+      { id: 3, name: '3성 (上声)', scale: '레 → 도 → 파 (214)', color: '#F59E0B', pinyin: 'mǎ', hanzi: '马', meaning: '말', path: 'M 40 150 Q 115 205 160 185 T 260 70', halfPath: 'M 40 150 Q 130 198 220 190', freqs: [294, 240, 349], duration: 0.68, tip: '가장 낮은 "도"까지 깊게 눌렀다가 올립니다. 문장 속에서는 낮게 깔기(반3성: 레→도)만 합니다.' },
+      { id: 4, name: '4성 (去声)', scale: '솔 → 도 (51)', color: '#F43F5E', pinyin: 'mà', hanzi: '骂', meaning: '꾸짖다', path: 'M 40 30 Q 150 95 260 190', freqs: [415, 250], duration: 0.38, tip: '"솔"에서 "도"로 단호하게 내리꽂듯 짧고 강하게 떨어뜨립니다.' },
+      { id: 0, name: '경성 (轻声)', scale: '힘 빼고 톡', color: '#64748B', pinyin: 'ma', hanzi: '吗', meaning: '~입니까?', path: 'M 125 110 L 175 110', freqs: [310, 300], duration: 0.18, tip: '성조 기호 없이 앞 글자 뒤에 힘을 빼고 짧고 가볍게 얹어 발음합니다.' }
+    ];
+
+    const SIMPLE_FINALS = [
+      { s: 'a', ex: 'ā (啊)', char: '啊', tip: '입을 크게 벌리고 혀를 낮춰 선명하게 "아"', pitfall: '가장 직관적이며 한국어 "아"와 같습니다.' },
+      { s: 'o', ex: 'ō (喔)', char: '喔', tip: '입술을 둥글게 모은 상태에서 짧게 "우오"', pitfall: '한국어 "오"보다 입술을 먼저 둥글게 잡으세요.' },
+      { s: 'e', ex: 'ē (鹅)', char: '鹅', tip: '입술 힘 빼고 양옆으로 살짝 당겨 목 안쪽 "어/으" 사이 소리', pitfall: '입술을 둥글게 말면 절대 안 됩니다!' },
+      { s: 'i', ex: 'ī (衣)', char: '衣', tip: '입꼬리를 옆으로 당기며 선명하게 "이"', pitfall: 'z/c/s/zh/ch/sh/r 뒤에서는 "으"에 가깝게 소리 납니다.' },
+      { s: 'u', ex: 'ū (乌)', char: '乌', tip: '입술을 앞으로 쭉 내밀고 둥글게 오므려 "우"', pitfall: '입술을 충분히 오므려야 소리가 퍼지지 않습니다.' },
+      { s: 'ü', ex: 'ǖ (迂)', char: '迂', tip: '입술은 "우" 고정, 혀는 "이" 위치로 발음', pitfall: '도중에 입술이 풀리면 한국어 "위"로 변질됩니다.' }
+    ];
+
+    const INITIALS_21 = [
+      { grp: '순음 (입술)', items: [{s:'b',c:'八',p:'bā',t:'무기음 ㅃ'},{s:'p',c:'趴',p:'pā',t:'유기음 ㅍ'},{s:'m',c:'妈',p:'mā',t:'ㅁ'},{s:'f',c:'发',p:'fā',t:'윗니-아랫입술 f'}] },
+      { grp: '설첨음 (혀끝)', items: [{s:'d',c:'搭',p:'dā',t:'무기음 ㄸ'},{s:'t',c:'他',p:'tā',t:'유기음 ㅌ'},{s:'n',c:'那',p:'nà',t:'ㄴ'},{s:'l',c:'拉',p:'lā',t:'ㄹ(L)'}] },
+      { grp: '설근음 (혀뿌리)', items: [{s:'g',c:'哥',p:'gē',t:'무기음 ㄲ'},{s:'k',c:'科',p:'kē',t:'유기음 ㅋ'},{s:'h',c:'喝',p:'hē',t:'거친 ㅎ'}] },
+      { grp: '설면음 (혀앞)', items: [{s:'j',c:'鸡',p:'jī',t:'무기음 ㅉ(입술 옆으로)'},{s:'q',c:'七',p:'qī',t:'유기음 ㅊ(입술 옆으로)'},{s:'x',c:'西',p:'xī',t:'부드러운 ㅆ'}] },
+      { grp: '권설음 (혀 말기)', items: [{s:'zh',c:'知',p:'zhī',t:'혀 말아 ㅉ'},{s:'ch',c:'吃',p:'chī',t:'혀 말아 ㅊ'},{s:'sh',c:'师',p:'shī',t:'혀 말아 ㅆ'},{s:'r',c:'日',p:'rì',t:'혀 말아 울림 ㄹ'}] },
+      { grp: '설치음 (치아 뒤)', items: [{s:'z',c:'资',p:'zī',t:'무기음 ㅉ'},{s:'c',c:'次',p:'cì',t:'유기음 ㅊ'},{s:'s',c:'思',p:'sī',t:'선명한 ㅆ'}] }
+    ];
+
+    // -------------------------------------------------------------------------
+    // RICHLY AUTHORED DAYS 1 ~ 14 (Phase 1 Complete)
+    // -------------------------------------------------------------------------
+    const DETAILED_DAYS = {
+      1: {
+        title: '성조(4성+경성), 3성 변조 & 단운모 6개',
+        goal: '중국어 발음의 핵심인 4성 음높이와 단운모 a, o, e, i, u, ü의 정확한 입 모양을 체화합니다.',
+        showMiniLab: true,
+        checklist: ['4성 + 경성 5단계 음계 원리 이해', '3성 + 3성 변조 규칙(nǐ hǎo → ní hǎo) 암기', '단운모 6개(특히 e, ü) 발음 연습 및 기초 어휘 6개 암기'],
+        lessons: [
+          { h: '1. 성조 4성 + 경성 (도·레·미·파·솔)', b: '1성(솔→솔)은 높고 평평하게, 2성(미→솔)은 되묻듯 올리고, 3성(레→도→파)은 깊게 눌렀다 올립니다. 4성(솔→도)은 단호하게 내리꽂고, 경성은 힘 빼고 가볍게 얹습니다.' },
+          { h: '2. 3성 변조 & 반3성', b: '3성+3성이 오면 앞의 3성을 2성으로 올려 발음합니다(nǐ hǎo → [ní hǎo]). 또한 3성 뒤에 1·2·4성이 오면 끝을 올리지 않고 낮게 깔기(반3성)만 합니다.' },
+          { h: '3. 단운모 6개 핵심 함정 (e, ü)', b: 'e는 입술을 둥글게 말지 말고 힘 뺀 채 목 안쪽에서 "어/으" 사이 소리를 냅니다. ü는 입술을 "우"로 끝까지 고정하고 혀만 "이" 위치에 둡니다.' }
+        ],
+        vocab: [
+          { zh: '妈', py: 'mā', plain: 'ma', ko: '엄마', ex: '妈妈好。(엄마 안녕하세요.)' },
+          { zh: '麻', py: 'má', plain: 'ma', ko: '삼 / 저리다', ex: '麻辣(얼얼하고 매운맛)' },
+          { zh: '马', py: 'mǎ', plain: 'ma', ko: '말 (동물)', ex: '白马(백마)' },
+          { zh: '骂', py: 'mà', plain: 'ma', ko: '꾸짖다', ex: '别骂人(욕하지 마)' },
+          { zh: '你好', py: 'nǐ hǎo', plain: 'nihao', ko: '안녕하세요', ex: '你好！很高兴认识你。' },
+          { zh: '很好', py: 'hěn hǎo', plain: 'henhao', ko: '매우 좋다', ex: '我很好。(저는 아주 좋아요.)' }
+        ],
+        shadowing: [
+          { zh: '妈、麻、马、骂', py: 'mā, má, mǎ, mà', ko: '1성·2성·3성·4성 연속 연습', targetReps: 5 },
+          { zh: '你好！', py: 'Nǐ hǎo! [ní hǎo]', ko: '안녕하세요! (3성 변조)', targetReps: 5 },
+          { zh: '我很好。', py: 'Wǒ hěn hǎo. [wó hén hǎo]', ko: '저는 아주 잘 지내요.', targetReps: 5 },
+          { zh: '妈妈好吗？', py: 'Māma hǎo ma?', ko: '어머니는 잘 지내시나요?', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 你好！', py: 'Nǐ hǎo!', ko: '안녕하세요!' },
+          { zh: 'B: 你好！你好吗？', py: 'Nǐ hǎo! Nǐ hǎo ma?', ko: '안녕하세요! 잘 지내시나요?' },
+          { zh: 'A: 我很好。妈妈好吗？', py: 'Wǒ hěn hǎo. Māma hǎo ma?', ko: '저는 아주 좋아요. 어머니도 잘 지내시나요?' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '음계(도·레·미·파·솔) 기준으로 1성과 4성의 높이 흐름은?', opts: ['1성: 솔→솔 / 4성: 솔→도', '1성: 미→솔 / 4성: 레→도', '1성: 도→도 / 4성: 파→도', '1성: 솔→미 / 4성: 솔→파'], ans: 0, exp: '1성(55)은 솔→솔로 높고 평평하게, 4성(51)은 솔→도로 단호하게 떨어뜨립니다.' },
+          { type: 'audio', char: '马', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성 (솔→솔)', '2성 (미→솔)', '3성 (레→도→파)', '4성 (솔→도)'], ans: 2, exp: '马(mǎ, 말)는 낮게 눌렀다 올리는 3성입니다.' },
+          { type: 'mcq', q: '실제 말할 때 "你好(nǐ hǎo)"의 앞 글자 你는 몇 성으로 발음되나요?', opts: ['1성', '2성 (3성 변조)', '3성', '경성'], ans: 1, exp: '3성 + 3성이 연속되면 앞의 3성을 2성으로 올려 [ní hǎo]로 발음합니다.' },
+          { type: 'mcq', q: '단운모 "ü"를 발음할 때 가장 정확한 입술과 혀의 위치는?', opts: ['입술은 "우"로 고정, 혀는 "이" 위치', '입술을 옆으로 당기고 혀를 낮춤', '입술을 둥글게 말아 "오" 발음', '입술에 힘을 빼고 "어/으" 사이 발음'], ans: 0, exp: 'ü는 발음 끝까지 입술을 "우"로 고정해야 한국어 "위"로 변질되지 않습니다.' }
+        ]
+      },
+      2: {
+        title: '성모 1그룹 (b/p/m/f, d/t/n/l) & 기본 인사',
+        goal: '무기음(b,d)과 유기음(p,t)의 숨 세기 차이를 익히고 필수 인사말을 말합니다.',
+        showMiniLab: true,
+        checklist: ['무기음(b, d) vs 유기음(p, t) 휴지 테스트 원리 이해', '입술소리 f와 혀끝소리 n, l 구분', '기본 인사 어휘 6개 암기 및 섀도잉'],
+        lessons: [
+          { h: '1. 무기음(b, d) vs 유기음(p, t)', b: '중국어 b, d는 영어처럼 목을 울리지 않고 바람을 참으며 단단하게 내는 한국어 "ㅃ, ㄸ"에 가깝습니다. 반면 p, t는 휴지가 흔들릴 정도로 거센 숨을 터뜨립니다.' },
+          { h: '2. f 발음 포인트', b: '윗니로 아랫입술을 가볍게 스치며 바람을 냅니다. 한국어 ㅎ이나 ㅍ으로 뭉개지지 않게 주의하세요.' }
+        ],
+        vocab: [
+          { zh: '爸爸', py: 'bàba', plain: 'baba', ko: '아빠', ex: '爸爸好。(아빠 안녕하세요.)' },
+          { zh: '大', py: 'dà', plain: 'da', ko: '크다', ex: '很大(매우 크다)' },
+          { zh: '他', py: 'tā', plain: 'ta', ko: '그', ex: '他很好。(그는 잘 지내요.)' },
+          { zh: '你', py: 'nǐ', plain: 'ni', ko: '너, 당신', ex: '你好吗？(잘 지내나요?)' },
+          { zh: '老师', py: 'lǎoshī', plain: 'laoshi', ko: '선생님', ex: '老师好！(선생님 안녕하세요!)' },
+          { zh: '谢谢', py: 'xièxie', plain: 'xiexie', ko: '감사합니다', ex: '谢谢你！(고마워요!)' }
+        ],
+        shadowing: [
+          { zh: '爸爸、妈妈', py: 'bàba, māma', ko: '아빠, 엄마 (경성 리듬)', targetReps: 5 },
+          { zh: '老师好！', py: 'Lǎoshī hǎo!', ko: '선생님 안녕하세요!', targetReps: 5 },
+          { zh: '谢谢你！', py: 'Xièxie nǐ!', ko: '감사합니다!', targetReps: 5 },
+          { zh: '不客气。', py: 'Bú kèqi.', ko: '천만에요.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 老师好！', py: 'Lǎoshī hǎo!', ko: '선생님 안녕하세요!' },
+          { zh: 'B: 你好！谢谢。', py: 'Nǐ hǎo! Xièxie.', ko: '안녕하세요! 고마워요.' },
+          { zh: 'A: 不客气。', py: 'Bú kèqi.', ko: '천만에요.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '중국어 성모 b와 d의 가장 정확한 발음 특징은?', opts: ['거센 바람을 강하게 내쉰다', '바람을 참으며 단단하게 내는 무기음(ㅃ, ㄸ에 가까움)', '입술을 둥글게 말아 낸다', '혀끝을 뒤로 말아 낸다'], ans: 1, exp: 'b, d는 바람이 나오지 않는 무기음입니다.' },
+          { type: 'audio', char: '他', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성', '2성', '3성', '4성'], ans: 0, exp: '他(tā, 그)는 높고 평평한 1성입니다.' },
+          { type: 'mcq', q: '"감사합니다"에 대한 가장 자연스러운 중국어 대답은?', opts: ['你好', '再见', '不客气', '爸爸'], ans: 2, exp: '谢谢(감사합니다)에는 不客气(bú kèqi, 천만에요)로 답합니다.' }
+        ]
+      },
+      3: {
+        title: '성모 2그룹 (g/k/h, j/q/x) & ü 점 생략 규칙',
+        goal: '혀뿌리소리(g,k,h)와 혀앞소리(j,q,x)를 익히고 j/q/x 뒤 ü 표기 규칙을 정복합니다.',
+        showMiniLab: true,
+        checklist: ['g/k/h 목 안쪽 조음 위치 파악', 'j/q/x 발음 시 입술을 내밀지 않고 옆으로 당기기', 'j/q/x + ü → ju/qu/xu 점 생략 규칙 암기'],
+        lessons: [
+          { h: '1. j, q, x 핵심 주의점', b: 'j, q, x는 혀끝을 아랫니 뒤에 대고 입술을 옆으로 살짝 당기며 가볍게 발음합니다. 영어 ch처럼 입술을 앞으로 내밀면 안 됩니다.' },
+          { h: '2. ü의 두 점 생략 규칙 (필수!)', b: 'j, q, x는 원래 u와 결합하지 않고 ü와만 결합합니다. 그래서 표기할 때 두 점을 생략해 ju, qu, xu로 쓰지만, 읽을 때는 반드시 ü로 발음합니다! 예: 去(qù, 가다).' }
+        ],
+        vocab: [
+          { zh: '哥哥', py: 'gēge', plain: 'gege', ko: '형, 오빠', ex: '我哥哥很好。' },
+          { zh: '喝', py: 'hē', plain: 'he', ko: '마시다', ex: '喝茶(차를 마시다)' },
+          { zh: '去', py: 'qù', plain: 'qu', ko: '가다', ex: '我去中国。(나는 중국에 간다.)' },
+          { zh: '家', py: 'jiā', plain: 'jia', ko: '집, 가족', ex: '回家(집에 가다)' },
+          { zh: '学习', py: 'xuéxí', plain: 'xuexi', ko: '공부하다', ex: '学习汉语(중국어를 공부하다)' },
+          { zh: '再见', py: 'zàijiàn', plain: 'zaijian', ko: '안녕히 가세요', ex: '老师，再见！' }
+        ],
+        shadowing: [
+          { zh: '哥哥喝茶。', py: 'Gēge hē chá.', ko: '형/오빠가 차를 마셔요.', targetReps: 5 },
+          { zh: '我去学习。', py: 'Wǒ qù xuéxí.', ko: '저는 공부하러 가요.', targetReps: 5 },
+          { zh: '谢谢，再见！', py: 'Xièxie, zàijiàn!', ko: '감사합니다, 안녕히 계세요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 你去学习吗？', py: 'Nǐ qù xuéxí ma?', ko: '공부하러 가나요?' },
+          { zh: 'B: 是的，我去学习汉语。再见！', py: 'Shì de, wǒ qù xuéxí Hànyǔ. Zàijiàn!', ko: '네, 중국어 공부하러 가요. 안녕히 계세요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '去(qù)에서 운모 u는 실제로 어떤 소리로 발음해야 하나요?', opts: ['u (우)', 'ü (입술 "우" + 혀 "이")', 'o (오)', 'e (어)'], ans: 1, exp: 'j, q, x 뒤에 오는 u는 모두 두 점이 생략된 ü입니다.' },
+          { type: 'audio', char: '去', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성', '2성', '3성', '4성'], ans: 3, exp: '去(qù, 가다)는 단호하게 떨어지는 4성입니다.' },
+          { type: 'mcq', q: '"공부하다"를 뜻하는 중국어 단어는?', opts: ['再见', '谢谢', '学习', '哥哥'], ans: 2, exp: '学习(xuéxí)가 공부하다입니다.' }
+        ]
+      },
+      4: {
+        title: '성모 3그룹 (z/c/s, zh/ch/sh/r) & 권설음 정복',
+        goal: '한국어 화자가 가장 어려워하는 권설음(혀 말기)과 설치음(z/c/s)의 차이를 잡습니다.',
+        showMiniLab: true,
+        checklist: ['권설음 zh, ch, sh, r 혀끝 말기 위치 익히기', '설치음 z, c, s와 권설음 대비 발음 연습', '뒤에 오는 i가 "으"로 소리 나는 규칙 이해'],
+        lessons: [
+          { h: '1. 권설음(zh, ch, sh, r) vs 설치음(z, c, s)', b: 'z, c, s는 혀끝을 윗니 뒤에 대고 평평하게, zh, ch, sh, r는 혀끝을 뒤로 살짝 말아 입천장에 가까이 대고 발음합니다.' },
+          { h: '2. 특수 모음 i 규칙', b: 'z, c, s, zh, ch, sh, r 뒤에 바로 i가 붙으면 "이"가 아니라 "으"에 가깝게 발음합니다. 예: 是(shì, 쓰/스), 吃(chī, 츠).' }
+        ],
+        vocab: [
+          { zh: '是', py: 'shì', plain: 'shi', ko: '~이다', ex: '我是韩国人。' },
+          { zh: '人', py: 'rén', plain: 'ren', ko: '사람', ex: '中国人(중국인)' },
+          { zh: '吃', py: 'chī', plain: 'chi', ko: '먹다', ex: '吃饭(밥을 먹다)' },
+          { zh: '中国', py: 'Zhōngguó', plain: 'zhongguo', ko: '중국', ex: '我去中国。' },
+          { zh: '早', py: 'zǎo', plain: 'zao', ko: '이르다 / 아침 인사', ex: '早上好！(좋은 아침!)' },
+          { zh: '字', py: 'zì', plain: 'zi', ko: '글자', ex: '汉字(한자)' }
+        ],
+        shadowing: [
+          { zh: '知、吃、师、日', py: 'zhī, chī, shī, rì', ko: '권설음 4종 혀 말기 연습', targetReps: 5 },
+          { zh: '我是韩国人。', py: 'Wǒ shì Hánguórén.', ko: '저는 한국인입니다.', targetReps: 5 },
+          { zh: '早上好！', py: 'Zǎoshang hǎo!', ko: '좋은 아침이에요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 早上好！你是中国人吗？', py: 'Zǎoshang hǎo! Nǐ shì Zhōngguórén ma?', ko: '좋은 아침! 중국인이세요?' },
+          { zh: 'B: 不是，我是韩国人。', py: 'Bú shì, wǒ shì Hánguórén.', ko: '아니요, 저는 한국인입니다.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '다음 중 혀끝을 뒤로 살짝 말아 발음하는 "권설음"으로만 짝지어진 것은?', opts: ['b, p, m, f', 'z, c, s', 'zh, ch, sh, r', 'j, q, x'], ans: 2, exp: 'zh, ch, sh, r가 혀끝을 마는 권설음입니다.' },
+          { type: 'audio', char: '吃', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성', '2성', '3성', '4성'], ans: 0, exp: '吃(chī, 먹다)는 1성입니다.' },
+          { type: 'mcq', q: '是(shì)와 吃(chī)에서 모음 i는 어떤 소리에 가깝나요?', opts: ['이', '으', '아', '우'], ans: 1, exp: '권설음과 설치음 뒤의 i는 "으"에 가깝게 발음합니다.' }
+        ]
+      },
+      5: {
+        title: '복운모(ai, ei, ao, ou) & 비운모(an, en, ang, eng, ong)',
+        goal: '앞 비음(-n)과 뒤 비음(-ng)의 울림 차이를 구분해 듣기 정확도를 높입니다.',
+        showMiniLab: true,
+        checklist: ['복운모 ai, ei, ao, ou 자연스럽게 연결 발음', '앞 비음(-n: ㄴ 받침) vs 뒤 비음(-ng: ㅇ 받침) 구분', '핵심 일상 어휘 6개 암기'],
+        lessons: [
+          { h: '1. 복운모는 미끄러지듯 연결', b: 'ai(아이), ei(에이), ao(아오), ou(어우)는 두 모음을 끊지 말고 첫 모음을 강하게, 뒤 모음을 가볍게 연결합니다.' },
+          { h: '2. -n(앞 비음) vs -ng(뒤 비음)', b: '-n으로 끝나면 혀끝이 윗잇몸에 닿는 "ㄴ" 받침(看 kàn), -ng으로 끝나면 입 안쪽이 울리는 "ㅇ" 받침(忙 máng)입니다.' }
+        ],
+        vocab: [
+          { zh: '看', py: 'kàn', plain: 'kan', ko: '보다', ex: '看书(책을 보다)' },
+          { zh: '忙', py: 'máng', plain: 'mang', ko: '바쁘다', ex: '我很忙。(저는 매우 바빠요.)' },
+          { zh: '朋友', py: 'péngyou', plain: 'pengyou', ko: '친구', ex: '好朋友(좋은 친구)' },
+          { zh: '来', py: 'lái', plain: 'lai', ko: '오다', ex: '请进，请来。' },
+          { zh: '高兴', py: 'gāoxìng', plain: 'gaoxing', ko: '기쁘다', ex: '很高兴认识你。' },
+          { zh: '中文', py: 'Zhōngwén', plain: 'zhongwen', ko: '중국어(글/언어)', ex: '我看中文视频。' }
+        ],
+        shadowing: [
+          { zh: '我很忙。', py: 'Wǒ hěn máng.', ko: '저는 매우 바빠요.', targetReps: 5 },
+          { zh: '很高兴认识你！', py: 'Hěn gāoxìng rènshi nǐ!', ko: '만나서 반갑습니다!', targetReps: 5 },
+          { zh: '他是我的好朋友。', py: 'Tā shì wǒ de hǎo péngyou.', ko: '그는 저의 좋은 친구입니다.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 你好！很高兴认识你。', py: 'Nǐ hǎo! Hěn gāoxìng rènshi nǐ.', ko: '안녕하세요! 만나서 반가워요.' },
+          { zh: 'B: 我也很高兴认识你！', py: 'Wǒ yě hěn gāoxìng rènshi nǐ!', ko: '저도 만나서 반가워요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '看(kàn)과 忙(máng)의 받침 소리 차이로 올바른 것은?', opts: ['둘 다 ㅇ 받침', '看은 ㄴ 받침, 忙은 ㅇ 받침', '看은 ㅇ 받침, 忙은 ㄴ 받침', '둘 다 받침 없음'], ans: 1, exp: '-n은 혀끝이 닿는 ㄴ 받침, -ng는 울리는 ㅇ 받침입니다.' },
+          { type: 'audio', char: '忙', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성', '2성', '3성', '4성'], ans: 1, exp: '忙(máng, 바쁘다)는 올라가는 2성입니다.' },
+          { type: 'mcq', q: '"만나서 반갑습니다"에 들어가는 "기쁘다"는?', opts: ['朋友', '中文', '高兴', '看'], ans: 2, exp: '高兴(gāoxìng)이 기쁘다입니다.' }
+        ]
+      },
+      6: {
+        title: '不(bù)와 一(yī)의 성조 변조 & 1주차 총정리',
+        goal: '실제 회화에서 가장 자주 나오는 不와 一의 성조 변화 규칙을 완벽히 익힙니다.',
+        showMiniLab: true,
+        checklist: ['不(bù) + 4성 → bú(2성) 변조 규칙 암기', '一(yī) + 4성 → yí(2성) / + 1·2·3성 → yì(4성) 암기', '1주차 발음 약점 최종 점검'],
+        lessons: [
+          { h: '1. 不(bù)의 변조 규칙', b: '원래 4성이지만, 뒤에 4성이 오면 2성(bú)으로 바뀝니다. 예: 不是(bú shì 아니다), 不要(bú yào 원치 않다). 1·2·3성 앞에서는 원래대로 4성(bù)입니다.' },
+          { h: '2. 一(yī)의 변조 규칙', b: '숫자를 셀 때는 1성(yī)이지만, 문장 속에서 4성 앞에서는 2성(yí, 一个 yí gè), 1·2·3성 앞에서는 4성(yì, 一起 yìqǐ)으로 바뀝니다.' }
+        ],
+        vocab: [
+          { zh: '不是', py: 'bú shì', plain: 'bushi', ko: '~이 아니다', ex: '我不是老师。' },
+          { zh: '不去', py: 'bú qù', plain: 'buqu', ko: '안 가다', ex: '明天我不去。' },
+          { zh: '一个', py: 'yí gè', plain: 'yige', ko: '한 개 / 한 명', ex: '一个朋友(친구 한 명)' },
+          { zh: '一起', py: 'yìqǐ', plain: 'yiqi', ko: '함께, 같이', ex: '我们一起学习吧！' },
+          { zh: '一点儿', py: 'yìdiǎnr', plain: 'yidianr', ko: '조금', ex: '我会说一点儿汉语。' },
+          { zh: '对不起', py: 'duìbuqǐ', plain: 'duibuqi', ko: '죄송합니다', ex: '对不起，我来晚了。' }
+        ],
+        shadowing: [
+          { zh: '不是、不去、不客气', py: 'bú shì, bú qù, bú kèqi', ko: '4성 앞에서 2성으로 변하는 不', targetReps: 5 },
+          { zh: '一个、一起、一点儿', py: 'yí gè, yìqǐ, yìdiǎnr', ko: '뒤 성조에 따라 변하는 一', targetReps: 5 },
+          { zh: '我们一起学习吧！', py: 'Wǒmen yìqǐ xuéxí ba!', ko: '우리 같이 공부해요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 对不起，我不是老师。', py: 'Duìbuqǐ, wǒ bú shì lǎoshī.', ko: '죄송해요, 저는 선생님이 아니에요.' },
+          { zh: 'B: 没关系！我们一起学习吧。', py: 'Méi guānxi! Wǒmen yìqǐ xuéxí ba.', ko: '괜찮아요! 우리 같이 공부해요.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '다음 중 不가 2성(bú)으로 변조되어 발음되는 것은?', opts: ['不好 (bù hǎo)', '不忙 (bù máng)', '不是 (bú shì)', '不吃 (bù chī)'], ans: 2, exp: '是(shì)가 4성이므로 앞의 不가 2성(bú)으로 바뀝니다.' },
+          { type: 'mcq', q: '一起(함께)에서 一의 실제 발음 성조는?', opts: ['1성 (yī)', '2성 (yí)', '3성 (yǐ)', '4성 (yì)'], ans: 3, exp: '起(qǐ)가 3성이므로 앞의 一는 4성(yì)으로 발음합니다.' },
+          { type: 'mcq', q: '"죄송합니다"를 뜻하는 중국어 표현은?', opts: ['谢谢', '对不起', '再见', '不客气'], ans: 1, exp: '对不起(duìbuqǐ)가 죄송합니다입니다.' }
+        ]
+      },
+      7: {
+        title: '1주차 종합 평가 & 발음 섀도잉 마라톤',
+        goal: '1주차에 배운 모든 성조·병음·변조 규칙을 실전 문장 섀도잉과 모의 테스트로 마무리합니다.',
+        showMiniLab: true,
+        checklist: ['1주차 핵심 어휘 36개 빠른 복습', '대표 문장 4개 병음 가리고 섀도잉', '1주차 종합 통과 테스트 80% 이상 달성'],
+        lessons: [
+          { h: '1주차 자가 점검 포인트', b: '① 1~4성과 경성의 높낮이를 의식하며 읽는가? ② 3성 변조, 不·一 변조가 자연스럽게 나오는가? ③ 병음 키보드로 기초 단어를 막힘없이 칠 수 있는가?' }
+        ],
+        vocab: [
+          { zh: '没关系', py: 'méi guānxi', plain: 'meiguanxi', ko: '괜찮습니다', ex: '对不起！— 没关系。' },
+          { zh: '学生', py: 'xuésheng', plain: 'xuesheng', ko: '학생', ex: '我是韩国学生。' },
+          { zh: '韩国', py: 'Hánguó', plain: 'hanguo', ko: '한국', ex: '我来自韩国。' },
+          { zh: '汉语', py: 'Hànyǔ', plain: 'hanyu', ko: '중국어', ex: '我学习汉语。' }
+        ],
+        shadowing: [
+          { zh: '大家好，我是韩国学生。', py: 'Dàjiā hǎo, wǒ shì Hánguó xuésheng.', ko: '여러분 안녕하세요, 저는 한국 학생입니다.', targetReps: 5 },
+          { zh: '很高兴认识你，我们一起学习汉语吧！', py: 'Hěn gāoxìng rènshi nǐ, wǒmen yìqǐ xuéxí Hànyǔ ba!', ko: '만나서 반가워요, 우리 같이 중국어 공부해요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: '大家好！我是韩国学生。我现在学习汉语，很高兴认识大家！', py: 'Dàjiā hǎo! Wǒ shì Hánguó xuésheng. Wǒ xiànzài xuéxí Hànyǔ, hěn gāoxìng rènshi dàjiā!', ko: '여러분 안녕하세요! 저는 한국 학생입니다. 지금 중국어를 공부하고 있으며, 여러분을 만나서 매우 기쁩니다!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"괜찮습니다"를 뜻하는 표현은?', opts: ['不客气', '没关系', '对不起', '很高兴'], ans: 1, exp: '对不起(죄송해요)에 대한 대답은 没关系(괜찮아요)입니다.' },
+          { type: 'audio', char: '好', q: '음성을 듣고 이 글자의 성조를 맞추세요.', opts: ['1성', '2성', '3성', '4성'], ans: 2, exp: '好(hǎo, 좋다)는 3성입니다.' },
+          { type: 'mcq', q: '다음 중 발음 규칙이 틀린 것은?', opts: ['nǐ hǎo → [ní hǎo]', 'bù shì → [bú shì]', 'qù의 u는 "우"로 발음', 'zhī의 i는 "으"에 가깝게 발음'], ans: 2, exp: 'q 뒤의 u는 두 점이 생략된 ü로 발음해야 합니다.' }
+        ]
+      },
+      8: {
+        title: '기본 어순(SVO), 인칭대명사 & 是(shì) 문장',
+        goal: '중국어의 뼈대인 SVO 어순과 A 是 B (~는 ~이다) 문장으로 자기소개를 완성합니다.',
+        showMiniLab: false,
+        checklist: ['인칭대명사 단수/복수(们) 정리', 'A 是 B / A 不是 B 문장 구조 익히기', '직업·국적 어휘 6개 암기'],
+        lessons: [
+          { h: '1. 중국어 기본 어순: 주어 + 동사 + 목적어 (SVO)', b: '한국어와 달리 동사가 목적어 앞에 옵니다. 예: 我(나는) 学习(공부한다) 汉语(중국어를).' },
+          { h: '2. 인칭대명사 + 们(men)', b: '我(나), 你(너), 他(그), 她(그녀) 뒤에 们을 붙이면 복수(我们 우리, 你们 너희, 他们 그들)가 됩니다.' }
+        ],
+        vocab: [
+          { zh: '我们', py: 'wǒmen', plain: 'women', ko: '우리', ex: '我们都是学生。' },
+          { zh: '她', py: 'tā', plain: 'ta', ko: '그녀', ex: '她是我的老师。' },
+          { zh: '都', py: 'dōu', plain: 'dou', ko: '모두', ex: '我们都是韩国人。' },
+          { zh: '医生', py: 'yīshēng', plain: 'yisheng', ko: '의사', ex: '他爸爸是医生。' },
+          { zh: '公司', py: 'gōngsī', plain: 'gongsi', ko: '회사', ex: '我去公司。' },
+          { zh: '名字', py: 'míngzi', plain: 'mingzi', ko: '이름', ex: '你叫什么名字？' }
+        ],
+        shadowing: [
+          { zh: '我是韩国人，他也是韩国人。', py: 'Wǒ shì Hánguórén, tā yě shì Hánguórén.', ko: '저는 한국인이고, 그도 한국인입니다.', targetReps: 5 },
+          { zh: '我们都是学生。', py: 'Wǒmen dōu shì xuésheng.', ko: '우리는 모두 학생입니다.', targetReps: 5 },
+          { zh: '她不是医生，她是老师。', py: 'Tā bú shì yīshēng, tā shì lǎoshī.', ko: '그녀는 의사가 아니라 선생님입니다.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: '大家好！我叫金敏俊，我是韩国人。她是我朋友，我们都是学生。', py: 'Dàjiā hǎo! Wǒ jiào Jīn Mǐnjùn, wǒ shì Hánguórén. Tā shì wǒ péngyou, wǒmen dōu shì xuésheng.', ko: '여러분 안녕하세요! 저는 김민준이고 한국인입니다. 그녀는 제 친구이며, 우리는 모두 학생입니다.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"우리는 모두 학생입니다"를 중국어 어순으로 바르게 쓴 것은?', opts: ['我们学生都是。', '我们都是学生。', '都是我们学生。', '我们是都学生。'], ans: 1, exp: '부사 都(모두)는 동사 是 바로 앞에 놓입니다: 我们都是学生。' },
+          { type: 'mcq', q: '"의사"를 뜻하는 중국어 단어는?', opts: ['老师', '学生', '医生', '公司'], ans: 2, exp: '医生(yīshēng)이 의사입니다.' }
+        ]
+      },
+      9: {
+        title: '형용사 술어문(很) & 부정(不)',
+        goal: '형용사 앞에 是를 쓰지 않고 很(hěn)을 넣는 중국어 특유의 습관을 익힙니다.',
+        showMiniLab: false,
+        checklist: ['주어 + 很 + 형용사 구조 이해 (是 사용 금지!)', '부정형: 주어 + 不 + 형용사 연습', '필수 형용사 6개 암기'],
+        lessons: [
+          { h: '1. 형용사 앞에는 是를 쓰지 않는다!', b: '"나는 바쁘다"를 我是忙이라고 하면 틀립니다! 중국어 형용사는 그 자체로 서술어가 되며, 습관적으로 很(매우, 문장 균형용)을 붙여 我很忙이라고 합니다.' },
+          { h: '2. 부정할 때는 很을 빼고 不', b: '我不忙(나는 안 바쁘다), 不太忙(그다지 안 바쁘다)처럼 부정에서는 不를 씁니다.' }
+        ],
+        vocab: [
+          { zh: '累', py: 'lèi', plain: 'lei', ko: '피곤하다', ex: '今天我很累。' },
+          { zh: '热', py: 'rè', plain: 're', ko: '덥다', ex: '今天很热。' },
+          { zh: '冷', py: 'lěng', plain: 'leng', ko: '춥다', ex: '今天不冷。' },
+          { zh: '难', py: 'nán', plain: 'nan', ko: '어렵다', ex: '汉语不难。' },
+          { zh: '容易', py: 'róngyì', plain: 'rongyi', ko: '쉽다', ex: '这个很容易。' },
+          { zh: '好吃', py: 'hǎochī', plain: 'haochi', ko: '맛있다', ex: '中国菜很好吃！' }
+        ],
+        shadowing: [
+          { zh: '今天很冷，我很累。', py: 'Jīntiān hěn lěng, wǒ hěn lèi.', ko: '오늘 매우 춥고, 저는 피곤해요.', targetReps: 5 },
+          { zh: '汉语不太难，很有意思。', py: 'Hànyǔ bú tài nán, hěn yǒuyìsi.', ko: '중국어는 그리 어렵지 않고 아주 재미있어요.', targetReps: 5 },
+          { zh: '中国菜很好吃！', py: 'Zhōngguócài hěn hǎochī!', ko: '중국 음식은 정말 맛있어요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 你今天忙吗？ B: 我今天很忙，也很累。 A: 汉语难吗？ B: 不太难！', py: 'Nǐ jīntiān máng ma? Wǒ jīntiān hěn máng, yě hěn lèi. Hànyǔ nán ma? Bú tài nán!', ko: '오늘 바쁘세요? 오늘 매우 바쁘고 피곤해요. 중국어 어렵나요? 그리 안 어려워요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"중국 음식은 맛있어요"의 가장 자연스러운 중국어 표현은?', opts: ['中国菜是好吃。', '中国菜很好吃。', '中国菜很吃好。', '中国菜不好吃。'], ans: 1, exp: '형용사 술어문에는 是 대신 很을 붙여 中国菜很好吃라고 합니다.' },
+          { type: 'mcq', q: '다음 중 뜻이 서로 반대되는 짝이 아닌 것은?', opts: ['热 - 冷', '难 - 容易', '大 - 小', '累 - 忙'], ans: 3, exp: '累(피곤하다)와 忙(바쁘다)은 반의어가 아닙니다.' }
+        ]
+      },
+      10: {
+        title: '의문문 마스터 (吗 & 의문대명사 什么/谁/哪)',
+        goal: '어순을 바꾸지 않고 질문하는 중국어 의문문의 핵심 원리를 익힙니다.',
+        showMiniLab: false,
+        checklist: ['평서문 + 吗(ma) Yes/No 의문문 만들기', '什么(무엇), 谁(누구), 哪(어느) 위치 파악', '핵심 질문 문장 4개 섀도잉'],
+        lessons: [
+          { h: '1. 가장 쉬운 의문문: 문장 끝 + 吗', b: '평서문 끝에 경성 吗만 붙이면 질문이 됩니다. 예: 你喝茶。(너는 차를 마신다) → 你喝茶吗？(너는 차를 마시니?)' },
+          { h: '2. 의문대명사는 답이 들어갈 자리에 그대로!', b: '영어처럼 의문사를 맨 앞으로 빼지 않습니다. 你叫(너는 부른다) 什么(무엇을) 名字(이름)? — 답 자리에 그대로 넣으세요.' }
+        ],
+        vocab: [
+          { zh: '什么', py: 'shénme', plain: 'shenme', ko: '무엇', ex: '你吃什么？(무엇을 먹나요?)' },
+          { zh: '谁', py: 'shéi', plain: 'shei', ko: '누구', ex: '他是谁？(그는 누구인가요?)' },
+          { zh: '哪', py: 'nǎ', plain: 'na', ko: '어느', ex: '你是哪国人？' },
+          { zh: '叫', py: 'jiào', plain: 'jiao', ko: '~라고 부르다', ex: '我叫李明。' },
+          { zh: '茶', py: 'chá', plain: 'cha', ko: '차(tea)', ex: '你喝什么茶？' },
+          { zh: '咖啡', py: 'kāfēi', plain: 'kafei', ko: '커피', ex: '我喝咖啡。' }
+        ],
+        shadowing: [
+          { zh: '你叫什么名字？', py: 'Nǐ jiào shénme míngzi?', ko: '이름이 무엇인가요?', targetReps: 5 },
+          { zh: '你是哪国人？', py: 'Nǐ shì nǎ guó rén?', ko: '어느 나라 사람인가요?', targetReps: 5 },
+          { zh: '你喝咖啡还是喝茶？', py: 'Nǐ hē kāfēi háishi hē chá?', ko: '커피를 마실래요, 차를 마실래요?', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 请问，你叫什么名字？ B: 我叫王芳。你是哪国人？ A: 我是韩国人。', py: 'Qǐngwèn, nǐ jiào shénme míngzi? Wǒ jiào Wáng Fāng. Nǐ shì nǎ guó rén? Wǒ shì Hánguórén.', ko: '실례지만 이름이 무엇인가요? 저는 왕팡이에요. 어느 나라 분이세요? 한국인입니다.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"그는 누구입니까?"를 중국어 어순으로 바르게 쓴 것은?', opts: ['谁他是？', '他是谁？', '他是谁吗？', '谁是他吗？'], ans: 1, exp: '의문대명사(谁)가 있는 문장에는 끝에 吗를 붙이지 않습니다.' },
+          { type: 'mcq', q: '"어느 나라 사람인가요?"의 빈칸에 알맞은 말은? 你是( )国人？', opts: ['什么', '谁', '哪', '吗'], ans: 2, exp: '哪(nǎ, 어느)를 써서 哪国人이라고 합니다.' }
+        ]
+      },
+      11: {
+        title: '소유 표현 的(de) & 有(yǒu)/没有(méiyǒu)',
+        goal: '"~의"를 나타내는 的와 소유/존재 동사 有 및 그 부정형 没有를 익힙니다.',
+        showMiniLab: false,
+        checklist: ['A 的 B (A의 B) 구조와 친족 앞 的 생략 이해', '有(있다)의 부정은 반드시 没有(不有 불가!)', '소유·물건 어휘 6개 암기'],
+        lessons: [
+          { h: '1. 소유격 的(de)', b: '我的书(나의 책), 老师的手机(선생님의 휴대폰)처럼 명사 사이를 연결합니다. 가족이나 친한 관계(我妈妈, 我朋友)에서는 的를 자주 생략합니다.' },
+          { h: '2. 有의 부정은 무조건 没有', b: '동사 有(있다/가지다)는 절대 不와 쓰지 않습니다. "시간이 없다"는 我没有时间(Wǒ méiyǒu shíjiān)입니다.' }
+        ],
+        vocab: [
+          { zh: '的', py: 'de', plain: 'de', ko: '~의', ex: '我的手机(내 휴대폰)' },
+          { zh: '有', py: 'yǒu', plain: 'you', ko: '있다, 가지다', ex: '我有时间。' },
+          { zh: '没有', py: 'méiyǒu', plain: 'meiyou', ko: '없다', ex: '我没有钱。' },
+          { zh: '时间', py: 'shíjiān', plain: 'shijian', ko: '시간', ex: '今天你有时间吗？' },
+          { zh: '手机', py: 'shǒujī', plain: 'shouji', ko: '휴대폰', ex: '这是我的手机。' },
+          { zh: '书', py: 'shū', plain: 'shu', ko: '책', ex: '中文书(중국어 책)' }
+        ],
+        shadowing: [
+          { zh: '今天你有时间吗？', py: 'Jīntiān nǐ yǒu shíjiān ma?', ko: '오늘 시간 있으세요?', targetReps: 5 },
+          { zh: '对不起，我没有时间。', py: 'Duìbuqǐ, wǒ méiyǒu shíjiān.', ko: '죄송해요, 저는 시간이 없어요.', targetReps: 5 },
+          { zh: '这是我的中文书。', py: 'Zhè shì wǒ de Zhōngwén shū.', ko: '이것은 제 중국어 책입니다.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 你有中文书吗？ B: 有，我有很多中文书。你今天有时间一起看吗？ A: 有时间！', py: 'Nǐ yǒu Zhōngwén shū ma? Yǒu, wǒ yǒu hěn duō Zhōngwén shū. Nǐ jīntiān yǒu shíjiān yìqǐ kàn ma? Yǒu shíjiān!', ko: '중국어 책 있나요? 네, 아주 많아요. 오늘 같이 볼 시간 있나요? 시간 있어요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"저는 휴대폰이 없습니다"의 올바른 표현은?', opts: ['我不有手机。', '我没有手机。', '我不是有手机。', '我没是手机。'], ans: 1, exp: '有의 부정은 반드시 没有를 사용합니다.' },
+          { type: 'mcq', q: '"시간"을 뜻하는 중국어 단어는?', opts: ['手机', '名字', '时间', '中文'], ans: 2, exp: '时间(shíjiān)이 시간입니다.' }
+        ]
+      },
+      12: {
+        title: '숫자(0~100), 양사 个(gè) & 날짜·요일',
+        goal: '중국어 숫자 체계와 명사를 셀 때 필수인 양사(个), 그리고 월·일·요일 표현을 마스터합니다.',
+        showMiniLab: false,
+        checklist: ['숫자 1~10 및 11~99 조합 원리 이해', '수사 + 양사(个) + 명사 어순 (二 vs 两 주의)', '월(月)·일(号)·요일(星期) 말하기'],
+        lessons: [
+          { h: '1. 수사 + 양사 + 명사 (양사 필수!)', b: '중국어는 숫자와 명사 사이에 반드시 양사(가장 범용적인 것은 个)를 넣습니다. 특히 "2개"를 말할 때는 二가 아니라 两(liǎng)을 써서 两个人(두 사람)이라고 합니다.' },
+          { h: '2. 날짜와 요일은 숫자 조합으로 끝!', b: '12月12号(12월 12일), 星期一(월요일) ~ 星期六(토요일), 星期天/星期日(일요일)처럼 숫자만 알면 바로 말할 수 있습니다.' }
+        ],
+        vocab: [
+          { zh: '两', py: 'liǎng', plain: 'liang', ko: '둘 (양사 앞)', ex: '两个小时(두 시간)' },
+          { zh: '个', py: 'gè', plain: 'ge', ko: '개, 명 (범용 양사)', ex: '三个朋友' },
+          { zh: '今天', py: 'jīntiān', plain: 'jintian', ko: '오늘', ex: '今天星期六。' },
+          { zh: '明天', py: 'míngtiān', plain: 'mingtian', ko: '내일', ex: '明天见！(내일 봐요!)' },
+          { zh: '星期', py: 'xīngqī', plain: 'xingqi', ko: '요일, 주', ex: '今天星期几？' },
+          { zh: '月', py: 'yuè', plain: 'yue', ko: '월, 달', ex: '十二月(12월)' }
+        ],
+        shadowing: [
+          { zh: '今天是十二月十二号，星期六。', py: 'Jīntiān shì shíèr yuè shíèr hào, xīngqīliù.', ko: '오늘은 12월 12일 토요일입니다.', targetReps: 5 },
+          { zh: '我有两个中国朋友。', py: 'Wǒ yǒu liǎng gè Zhōngguó péngyou.', ko: '저는 중국 친구가 두 명 있어요.', targetReps: 5 },
+          { zh: '明天见！', py: 'Míngtiān jiàn!', ko: '내일 봐요!', targetReps: 5 }
+        ],
+        reading: [
+          { zh: 'A: 今天星期几？ B: 今天星期六。 A: 明天你有时间吗？ B: 有，明天见！', py: 'Jīntiān xīngqī jǐ? Jīntiān xīngqīliù. Míngtiān nǐ yǒu shíjiān ma? Yǒu, míngtiān jiàn!', ko: '오늘 무슨 요일이에요? 토요일이에요. 내일 시간 있어요? 네, 내일 봐요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"친구 두 명"을 중국어로 바르게 표현한 것은?', opts: ['二个朋友', '两个朋友', '两朋友', '二朋友'], ans: 1, exp: '양사 个 앞에서는 二가 아니라 两을 써서 两个朋友라고 합니다.' },
+          { type: 'mcq', q: '星期三(xīngqīsān)은 무슨 요일인가요?', opts: ['화요일', '수요일', '목요일', '금요일'], ans: 1, exp: '星期一(월), 星期二(화), 星期三(수)입니다.' }
+        ]
+      },
+      13: {
+        title: '시각 말하기(点/分) & 일상 핵심 동사',
+        goal: '현재 시각을 묻고 답하며, 시간 부사어를 넣어 하루 일과를 중국어로 말합니다.',
+        showMiniLab: false,
+        checklist: ['几点(몇 시), 点(시), 分(분), 半(반) 표현 익히기', '시간 부사어는 주어 앞 또는 주어 바로 뒤 배치', '일상 동사 6개 암기'],
+        lessons: [
+          { h: '1. 시각 표현 공식', b: '现在几点？(지금 몇 시예요?) → 现在八点半(8시 반), 九点十分(9시 10분). 2시는 两点(liǎng diǎn)이라고 합니다.' },
+          { h: '2. 시간 부사어 위치', b: '한국어처럼 시간은 동사 앞에 옵니다. 我(주어) + 早上八点(시간) + 去公司(동사+목적어).' }
+        ],
+        vocab: [
+          { zh: '现在', py: 'xiànzài', plain: 'xianzai', ko: '지금', ex: '现在几点？' },
+          { zh: '点', py: 'diǎn', plain: 'dian', ko: '시 (시각)', ex: '现在九点。' },
+          { zh: '半', py: 'bàn', plain: 'ban', ko: '반 (30분)', ex: '七点半(7시 반)' },
+          { zh: '工作', py: 'gōngzuò', plain: 'gongzuo', ko: '일하다 / 직업', ex: '我九点工作。' },
+          { zh: '睡觉', py: 'shuìjiào', plain: 'shuijiao', ko: '잠을 자다', ex: '我十一点睡觉。' },
+          { zh: '每天', py: 'měitiān', plain: 'meitian', ko: '매일', ex: '我每天学习汉语。' }
+        ],
+        shadowing: [
+          { zh: '请问，现在几点？', py: 'Qǐngwèn, xiànzài jǐ diǎn?', ko: '실례지만 지금 몇 시인가요?', targetReps: 5 },
+          { zh: '现在早上八点半。', py: 'Xiànzài zǎoshang bā diǎn bàn.', ko: '지금 아침 8시 반입니다.', targetReps: 5 },
+          { zh: '我每天晚上学习汉语。', py: 'Wǒ měitiān wǎnshang xuéxí Hànyǔ.', ko: '저는 매일 저녁 중국어를 공부해요.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: '我每天七点半起床，九点去工作，晚上八点学习汉语，十一点半睡觉。', py: 'Wǒ měitiān qī diǎn bàn qǐchuáng, jiǔ diǎn qù gōngzuò, wǎnshang bā diǎn xuéxí Hànyǔ, shíyī diǎn bàn shuìjiào.', ko: '저는 매일 7시 반에 일어나 9시에 일하러 가고, 저녁 8시에 중국어를 공부하고, 11시 반에 잡니다.' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"지금 오후 2시 반입니다"에서 2시 반의 올바른 표기는?', opts: ['二点半', '两点半', '二半点', '两半点'], ans: 1, exp: '시각 2시는 两点(liǎng diǎn)을 사용합니다.' },
+          { type: 'mcq', q: '"잠을 자다"를 뜻하는 단어는?', opts: ['工作', '学习', '睡觉', '吃饭'], ans: 2, exp: '睡觉(shuìjiào)가 잠을 자다입니다.' }
+        ]
+      },
+      14: {
+        title: 'Phase 1 (1~2주차) 종합 테스트 & 실전 대화 정독',
+        goal: '발음·성조·기초 문장 뼈대를 총점검하고 Phase 2(HSK 1~2급)로 넘어갈 준비를 완료합니다.',
+        showMiniLab: false,
+        checklist: ['1~2주차 핵심 문법(SVO, 是, 很, 吗, 有, 시간) 총복습', '미니 대화문 병음 없이 정독 및 섀도잉', 'Phase 1 종합 통과 테스트 완료'],
+        lessons: [
+          { h: 'Phase 1 완료 축하 & 점검', b: '이제 병음을 보고 스스로 읽을 수 있고, 기본 어순으로 자기소개·질문·일과를 표현할 수 있습니다. 내일(Day 15)부터는 HSK 1~2급 핵심 문법과 어휘 확장에 들어갑니다!' }
+        ],
+        vocab: [
+          { zh: '大家', py: 'dàjiā', plain: 'dajia', ko: '여러분', ex: '大家好！' },
+          { zh: '喜欢', py: 'xǐhuan', plain: 'xihuan', ko: '좋아하다', ex: '我很喜欢中文。' },
+          { zh: '视频', py: 'shìpín', plain: 'shipin', ko: '영상, 동영상', ex: '我看中文视频。' },
+          { zh: '想', py: 'xiǎng', plain: 'xiang', ko: '~하고 싶다', ex: '我想去中国。' }
+        ],
+        shadowing: [
+          { zh: '我很喜欢看中文视频。', py: 'Wǒ hěn xǐhuan kàn Zhōngwén shìpín.', ko: '저는 중국어 영상 보는 것을 아주 좋아해요.', targetReps: 5 },
+          { zh: '我每天学习三个小时汉语。', py: 'Wǒ měitiān xuéxí sān gè xiǎoshí Hànyǔ.', ko: '저는 매일 3시간씩 중국어를 공부해요.', targetReps: 5 }
+        ],
+        reading: [
+          { zh: '大家好！我是韩国人。我很喜欢中国菜，也很喜欢看中文视频。我每天学习三个小时汉语，我想去中国旅游！', py: 'Dàjiā hǎo! Wǒ shì Hánguórén. Wǒ hěn xǐhuan Zhōngguócài, yě hěn xǐhuan kàn Zhōngwén shìpín. Wǒ měitiān xuéxí sān gè xiǎoshí Hànyǔ, wǒ xiǎng qù Zhōngguó lǚyóu!', ko: '여러분 안녕하세요! 저는 한국인입니다. 중국 음식을 아주 좋아하고 중국어 영상 보는 것도 좋아해요. 매일 3시간씩 중국어를 공부하며 중국 여행을 가고 싶어요!' }
+        ],
+        quizzes: [
+          { type: 'mcq', q: '"저는 중국어 영상 보는 것을 좋아해요"의 올바른 어순은?', opts: ['我喜欢中文视频看。', '我很喜欢看中文视频。', '我是喜欢看中文视频。', '我看很喜欢中文视频。'], ans: 1, exp: '주어 + 很喜欢 + 동사(看) + 목적어(中文视频) 순서입니다.' },
+          { type: 'mcq', q: '다음 중 문법적으로 틀린 문장은?', opts: ['我是学生。', '我很好。', '我没有时间。', '我是很忙。'], ans: 3, exp: '형용사 忙 앞에는 是를 쓰지 않고 我很忙이라고 합니다.' }
+        ]
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // STRUCTURED SYLLABUS FOR DAYS 15 ~ 78 (Zero empty screens!)
+    // Format: [day, title, focus, vocabTarget, [[zh, py, plain, ko], ...]]
+    // -------------------------------------------------------------------------
+    const EXTENDED_SYLLABUS = [
+      // Phase 2: Week 3~5 (Day 15~35) - 기초 문법 프레임 & HSK 1~2급 (누적 450어휘)
+      [15, '장소 부사어 在(zài) & 위치 표현', '장소 표현은 동사 앞에 놓는 어순(주어+在장소+동사)을 익힙니다.', 170, [['在', 'zài', 'zai', '~에 있다/~에서'], ['学校', 'xuéxiào', 'xuexiao', '학교'], ['家里', 'jiālǐ', 'jiali', '집 안'], ['我在家学习汉语。', 'Wǒ zài jiā xuéxí Hànyǔ.', 'wozaijiaxuexihanyu', '저는 집에서 중국어를 공부해요.']]],
+      [16, '조동사 想(xiǎng) · 要(yào) · 喜欢(xǐhuan)', '희망·의지·선호를 나타내는 조동사를 동사 앞에 결합합니다.', 190, [['想', 'xiǎng', 'xiang', '~하고 싶다'], ['要', 'yào', 'yao', '~하려고 하다/원하다'], ['买', 'mǎi', 'mai', '사다'], ['我想买一本中文书。', 'Wǒ xiǎng mǎi yì běn Zhōngwén shū.', 'woxiangmaiyibenzhongwenshu', '중국어 책 한 권을 사고 싶어요.']]],
+      [17, '능력·가능 조동사 会(huì) · 能(néng) · 可以(kěyǐ)', '배워서 할 줄 아는 会와 조건·허가의 能/可以 차이를 구분합니다.', 210, [['会', 'huì', 'hui', '~할 줄 알다'], ['能', 'néng', 'neng', '~할 수 있다'], ['可以', 'kěyǐ', 'keyi', '~해도 되다'], ['我会说一点儿汉语。', 'Wǒ huì shuō yìdiǎnr Hànyǔ.', 'wohuishuoyidianrhanyu', '중국어를 조금 할 줄 알아요.']]],
+      [18, '진행형 在(zài) / 正在(zhèngzài) + 동사', '지금 하고 있는 동작을 생생하게 표현하는 진행형을 익힙니다.', 230, [['正在', 'zhèngzài', 'zhengzai', '마침 ~하고 있다'], ['听', 'tīng', 'ting', '듣다'], ['音乐', 'yīnyuè', 'yinyue', '음악'], ['我正在看中文视频。', 'Wǒ zhèngzài kàn Zhōngwén shìpín.', 'wozhengzaikanzhongwenshipin', '지금 중국어 영상을 보고 있어요.']]],
+      [19, '완료·변화 조사 了(le) 기본 정복', '동작 완료(동사+了)와 상황 변화(문장 끝 了)의 차이를 익힙니다.', 250, [['了', 'le', 'le', '완료/변화 조사'], ['下雨', 'xiàyǔ', 'xiayu', '비가 오다'], ['午饭', 'wǔfàn', 'wufan', '점심밥'], ['我吃了午饭。', 'Wǒ chī le wǔfàn.', 'wochilewufan', '저는 점심을 먹었습니다.']]],
+      [20, '과거 부정 没(méi) vs 현재·의지 부정 不(bù)', '안 했다(没+동사, 了 생략!)와 안 한다(不+동사)를 완벽히 구분합니다.', 270, [['没去', 'méi qù', 'meiqu', '안 갔다'], ['昨天', 'zuótiān', 'zuotian', '어제'], ['电影', 'diànyǐng', 'dianying', '영화'], ['昨天我没看电影。', 'Zuótiān wǒ méi kàn diànyǐng.', 'zuotianwomeikandianying', '어제 영화를 안 봤어요.']]],
+      [21, '3주차 총복습 & HSK 1급 모의 테스트', 'HSK 1급 필수 150어휘와 기초 문법을 실전 문제로 점검합니다.', 285, [['复习', 'fùxí', 'fuxi', '복습하다'], ['考试', 'kǎoshì', 'kaoshi', '시험'], ['问题', 'wèntí', 'wenti', '질문/문제'], ['我没有问题。', 'Wǒ méiyǒu wèntí.', 'womeiyouwenti', '저는 질문이 없습니다.']]],
+      [22, '방위사(上/下/里/外/前/后) & 존재문', '사물과 사람의 위치를 정확히 묘사하는 방위사 표현을 배웁니다.', 300, [['里面', 'lǐmiàn', 'limian', '안쪽'], ['旁边', 'pángbiān', 'pangbian', '옆'], ['桌子', 'zhuōzi', 'zhuozi', '책상'], ['桌子上有一本书。', 'Zhuōzi shàng yǒu yì běn shū.', 'zhuozishangyouyibenshu', '책상 위에 책이 한 권 있어요.']]],
+      [23, '비교문 A 比(bǐ) B + 형용사', '두 대상을 비교하는 比 문장과 차이 정도 표현을 익힙니다.', 315, [['比', 'bǐ', 'bi', '~보다'], ['便宜', 'piányi', 'pianyi', '싸다'], ['贵', 'guì', 'gui', '비싸다'], ['今天比昨天冷。', 'Jīntiān bǐ zuótiān lěng.', 'jintianbizuotianleng', '오늘이 어제보다 추워요.']]],
+      [24, '경험 조사 过(guo) & 과거 경험 말하기', '~해 본 적이 있다(동사+过)와 없다(没+동사+过)를 연습합니다.', 330, [['过', 'guo', 'guo', '~해 본 적이 있다'], ['北京', 'Běijīng', 'beijing', '베이징'], ['旅游', 'lǚyóu', 'lvyou', '여행하다'], ['我去过北京。', 'Wǒ qù guo Běijīng.', 'woquguobeijing', '베이징에 가 본 적이 있어요.']]],
+      [25, '동작의 지속 着(zhe) & 상태 묘사', '문이 열려 있다, 옷을 입고 있다 등 상태 지속을 표현합니다.', 345, [['着', 'zhe', 'zhe', '~한 채로 있다'], ['穿', 'chuān', 'chuan', '입다'], ['开', 'kāi', 'kai', '열다'], ['门开着呢。', 'Mén kāi zhe ne.', 'menkaizhene', '문이 열려 있어요.']]],
+      [26, '시량 보어(얼마나 오래) & 동량 보어(몇 번)', '3시간 동안 공부했다, 두 번 봤다 등 시간과 횟수를 말합니다.', 360, [['小时', 'xiǎoshí', 'xiaoshi', '시간(동안)'], ['次', 'cì', 'ci', '번, 회'], ['遍', 'biàn', 'bian', '번(처음부터 끝까지)'], ['这个视频我看了两次。', 'Zhège shìpín wǒ kàn le liǎng cì.', 'zhegeshipinwokanleliangci', '이 영상을 두 번 봤어요.']]],
+      [27, '정도 보어 得(de) 기본', '말을 잘한다(说得很好)처럼 동작의 정도를 평가하는 구조를 익힙니다.', 375, [['得', 'de', 'de', '정도 보어 표지'], ['快', 'kuài', 'kuai', '빠르다'], ['慢', 'màn', 'man', '느리다'], ['你说得很快。', 'Nǐ shuō de hěn kuài.', 'nishuodehenkuai', '말씀이 아주 빠르시네요.']]],
+      [28, '4주차 총복습 & 초급 일상 대화 섀도잉', '식당·쇼핑·길 묻기 필수 대화문을 섀도잉하며 입에 붙입니다.', 390, [['多少钱', 'duōshao qián', 'duoshaoqian', '얼마예요?'], ['怎么走', 'zěnme zǒu', 'zenmezou', '어떻게 가나요?'], ['菜单', 'càidān', 'caidan', '메뉴판'], ['请问，地铁站怎么走？', 'Qǐngwèn, dìtiězhàn zěnme zǒu?', 'qingwenditiezhanzemezou', '실례지만 지하철역은 어떻게 가나요?']]],
+      [29, '강조 구문 是……的(shì...de)', '과거 동작의 시간·장소·방식을 강조하는 是…的 구문을 배웁니다.', 400, [['飞机', 'fēijī', 'feiji', '비행기'], ['坐', 'zuò', 'zuo', '타다/앉다'], ['什么时候', 'shénme shíhou', 'shenmeshihou', '언제'], ['我是坐飞机来的。', 'Wǒ shì zuò fēijī lái de.', 'woshizuofeijilaide', '비행기를 타고 왔습니다.']]],
+      [30, '연동문 & 겸어문(请/让/叫)', '목적을 나타내는 연동문과 ~에게 ~하라고 시키는 겸어문을 익힙니다.', 410, [['让', 'ràng', 'rang', '~하게 하다'], ['帮', 'bāng', 'bang', '돕다'], ['休息', 'xiūxi', 'xiuxi', '쉬다'], ['老师让我们多听。', 'Lǎoshī ràng wǒmen duō tīng.', 'laoshirangwomenduoting', '선생님께서 많이 들으라고 하셨어요.']]],
+      [31, '접속사 因为…所以… & 虽然…但是… 입문', '원인과 결과, 양보와 전환을 연결해 긴 문장을 읽기 시작합니다.', 420, [['因为', 'yīnwèi', 'yinwei', '왜냐하면'], ['所以', 'suǒyǐ', 'suoyi', '그래서'], ['但是', 'dànshì', 'danshi', '하지만'], ['虽然很难，但是很有意思。', 'Suīrán hěn nán, dànshì hěn yǒuyìsi.', 'suiranhennandanshihenyouyisi', '비록 어렵지만 아주 재미있어요.']]],
+      [32, '반문과 어기조사 吧(ba) · 呢(ne) · 啊(a)', '추측·제안의 吧, 되묻기의 呢 등 원어민 말투의 뉘앙스를 익힙니다.', 430, [['吧', 'ba', 'ba', '~하자/~겠지'], ['呢', 'ne', 'ne', '~는요?/~하고 있어'], ['决定', 'juédìng', 'jueding', '결정하다'], ['我们休息一下吧。', 'Wǒmen xiūxi yíxià ba.', 'womenxiuxiyixiaba', '우리 잠깐 쉬어요.']]],
+      [33, 'HSK 2급 핵심 동사·형용사 집중 정리', '영상·텍스트에 빈출되는 2급 핵심 어휘를 문맥으로 정리합니다.', 440, [['准备', 'zhǔnbèi', 'zhunbei', '준비하다'], ['开始', 'kāishǐ', 'kaishi', '시작하다'], ['希望', 'xīwàng', 'xiwang', '희망하다'], ['我准备好了。', 'Wǒ zhǔnbèi hǎo le.', 'wozhunbeihaole', '저는 준비가 끝났습니다.']]],
+      [34, '초급 짧은 글 정독 훈련 (병음 없이 읽기)', '병음을 가리고 간체자만으로 짧은 일기 글을 해독합니다.', 445, [['日记', 'rìjì', 'riji', '일기'], ['天气', 'tiānqì', 'tianqi', '날씨'], ['散步', 'sànbù', 'sanbu', '산책하다'], ['今天天气很好，我去公园散步了。', 'Jīntiān tiānqì hěn hǎo, wǒ qù gōngyuán sànbù le.', 'jintiantianqihenhaowoqugongyuansanbule', '오늘 날씨가 좋아서 공원에 산책하러 갔어요.']]],
+      [35, 'Phase 2 완료 평가 (HSK 2급 실전 점검)', '누적 450어휘와 기초 문법 프레임 완성을 최종 점검합니다.', 450, [['进步', 'jìnbù', 'jinbu', '발전하다/진보'], ['坚持', 'jiānchí', 'jianchi', '꾸준히 견지하다'], ['加油', 'jiāyóu', 'jiayou', '파이팅!'], ['你的汉语进步很快！', 'Nǐ de Hànyǔ jìnbù hěn kuài!', 'nidehanyujinbuhenkuai', '중국어 실력이 정말 빨리 늘었네요!']]],
+
+      // Phase 3: Week 6~8 (Day 36~56) - HSK 3급 완성 & 중자막 영상·텍스트 입문 (누적 850어휘)
+      [36, '결과 보어 정복 (完/懂/见/到/好)', '동작의 결과(다 했다 完, 보고 이해했다 看懂)를 정확히 표현합니다.', 470, [['看懂', 'kàndǒng', 'kandong', '보고 이해하다'], ['听懂', 'tīngdǒng', 'tingdong', '듣고 이해하다'], ['做完', 'zuòwán', 'zuowan', '다 끝내다'], ['我听懂了他的话。', 'Wǒ tīngdǒng le tā de huà.', 'wotingdongletadehua', '그의 말을 듣고 이해했어요.']]],
+      [37, '가능 보어 (得/不 + 결과/방향)', '볼 수 있다(看得懂) vs 이해 못 하겠다(听不懂)를 자유자재로 씁니다.', 490, [['听不懂', 'tīngbudǒng', 'tingbudong', '들어도 못 알아듣다'], ['看得懂', 'kàndedǒng', 'kandedong', '보고 이해할 수 있다'], ['清楚', 'qīngchu', 'qingchu', '분명하다'], ['这句话我看得懂。', 'Zhè jù huà wǒ kàndedǒng.', 'zhejuhuawokandedong', '이 문장은 보고 이해할 수 있어요.']]],
+      [38, '단순 방향 보어 (来/去) & 복합 방향 보어', '화자 기준 가까워짐(来)과 멀어짐(去)의 방향 감각을 익힙니다.', 510, [['进来', 'jìnlái', 'jinlai', '들어오다'], ['出去', 'chūqù', 'chuqu', '나가다'], ['回来', 'huílái', 'huilai', '돌아오다'], ['请进来坐吧。', 'Qǐng jìnlái zuò ba.', 'qingjinlaizuoba', '들어와서 앉으세요.']]],
+      [39, '把(bǎ)자문 핵심 원리 (처치문)', '목적어를 동사 앞으로 끌어와 어떻게 처리했는지 강조하는 把자문을 배웁니다.', 530, [['把', 'bǎ', 'ba', '~을/를 (처치 전치사)'], ['放', 'fàng', 'fang', '놓다'], ['忘', 'wàng', 'wang', '잊다'], ['请把手机放在桌子上。', 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.', 'qingbashoujifangzaizhuozishang', '휴대폰을 책상 위에 놓아주세요.']]],
+      [40, '被(bèi)자문 (피동문) & 생활 표현', '~에게 ~당하다의 피동 표현(被/叫/让)을 실제 문장으로 익힙니다.', 550, [['被', 'bèi', 'bei', '~에게 ~당하다'], ['借', 'jiè', 'jie', '빌리다'], ['打破', 'dǎpò', 'dapo', '깨뜨리다'], ['我的书被他借走了。', 'Wǒ de shū bèi tā jièzǒu le.', 'wodeshubeitajiezoule', '내 책이 그에게 빌려져 갔어요.']]],
+      [41, '중자막 일상 브이로그(Vlog) 첫 정독·정청', '3분 내외 일상 브이로그의 구어체 표현과 자막 읽기 속도를 훈련합니다.', 570, [['字幕', 'zìmù', 'zimu', '자막'], ['日常', 'rìcháng', 'richang', '일상'], ['分享', 'fēnxiǎng', 'fenxiang', '공유하다'], ['今天跟大家分享我的日常。', 'Jīntiān gēn dàjiā fēnxiǎng wǒ de rìcháng.', 'jintiangendajiafenxiangwoderichang', '오늘 여러분과 제 일상을 공유할게요.']]],
+      [42, '6주차 총복습 & 보어·把·被 종합 퀴즈', '중국어 중급 문법의 핵심 3대장(보어, 把, 被)을 확실히 다집니다.', 590, [['总结', 'zǒngjié', 'zongjie', '요약/총정리'], ['重要', 'zhòngyào', 'zhongyao', '중요하다'], ['明白', 'míngbai', 'mingbai', '이해하다'], ['我把今天的语法都复习完了。', 'Wǒ bǎ jīntiān de yǔfǎ dōu fùxí wán le.', 'wobajintiandeyufadoufuxiwanle', '오늘 문법을 모두 복습 끝냈어요.']]],
+      [43, '조건·가정 접속사 如果…就… & 只要…就…', '만약 ~라면(如果), ~하기만 하면(只要) 복문 구조를 익힙니다.', 610, [['如果', 'rúguǒ', 'ruguo', '만약'], ['只要', 'zhǐyào', 'zhiyao', '~하기만 하면'], ['一定', 'yídìng', 'yiding', '반드시'], ['只要坚持，就一定能学好。', 'Zhǐyào jiānchí, jiù yídìng néng xuéhǎo.', 'zhiyaojianchijiuyidingnengxuehao', '꾸준히 하기만 하면 반드시 잘 배울 수 있어요.']]],
+      [44, '동시 진행 一边…一边… & 순서 先…然后…', '일상 브이로그에서 가장 많이 나오는 행동 연결 표현을 익힙니다.', 630, [['一边', 'yìbiān', 'yibian', '~하면서'], ['然后', 'ránhòu', 'ranhou', '그 후에'], ['习惯', 'xíguàn', 'xiguan', '습관'], ['我喜欢一边喝咖啡一边看书。', 'Wǒ xǐhuan yìbiān hē kāfēi yìbiān kànshū.', 'woxihuanyibianhekafeiyibiankanshun', '커피를 마시면서 책 보는 걸 좋아해요.']]],
+      [45, '越…越… (갈수록 더) & 越来越', '변화의 심화를 나타내는 越来越 패턴을 구어체에 적용합니다.', 650, [['越来越', 'yuèláiyuè', 'yuelaiyue', '점점 더'], ['流利', 'liúlì', 'liuli', '유창하다'], ['方便', 'fāngbiàn', 'fangbian', '편리하다'], ['你的中文越来越流利了。', 'Nǐ de Zhōngwén yuèláiyuè liúlì le.', 'nidezhongwenyuelaiyueliulile', '중국어가 점점 더 유창해지네요.']]],
+      [46, '전치사 对(duì) · 跟(gēn) · 为(wèi) · 关于(guānyú)', '화제와 대상을 정확히 지정하는 핵심 전치사 4종을 정리합니다.', 670, [['对', 'duì', 'dui', '~에 대해'], ['感兴趣', 'gǎn xìngqù', 'ganxingqu', '흥미가 있다'], ['文化', 'wénhuà', 'wenhua', '문화'], ['我对中国文化很感兴趣。', 'Wǒ duì Zhōngguó wénhuà hěn gǎn xìngqù.', 'woduizhongguowenhuaganhanxingqu', '중국 문화에 매우 흥미가 있어요.']]],
+      [47, '의문대명사의 임의 용법 (什么都 / 谁都)', '무엇이든 다(什么都), 어디든 다(哪儿都) 등 원어민 필수 구문을 익힙니다.', 690, [['什么都', 'shénme dōu', 'shenmedou', '무엇이든 다'], ['哪里都', 'nǎlǐ dōu', 'nalidou', '어디든 다'], ['关系', 'guānxi', 'guanxi', '관계'], ['我什么都喜欢吃。', 'Wǒ shénme dōu xǐhuan chī.', 'woshenmedouxihuanchi', '저는 무엇이든 다 잘 먹어요.']]],
+      [48, '중자막 음식·여행 영상 클립 섀도잉', '실제 여행·맛집 영상에 나오는 생생한 형용사와 감탄사를 익힙니다.', 710, [['推荐', 'tuījiàn', 'tuijian', '추천하다'], ['味道', 'wèidao', 'weidao', '맛'], ['环境', 'huánjìng', 'huanjing', '환경/분위기'], ['这家店的味道真的不错！', 'Zhè jiā diàn de wèidao zhēnde búcuò!', 'zhejiadiandeweidaozhendebucuo', '이 가게 맛 정말 괜찮네요!']]],
+      [49, '7주차 총복습 & HSK 3급 독해 지문 훈련', '200자 내외의 짧은 중국어 기사와 에세이를 빠르게 읽고 요약합니다.', 730, [['文章', 'wénzhāng', 'wenzhang', '글, 기사'], ['意思', 'yìsi', 'yisi', '뜻, 의미'], ['主要', 'zhǔyào', 'zhuyao', '주요한'], ['这篇文章主要讲学习方法。', 'Zhè piān wénzhāng zhǔyào jiǎng xuéxí fāngfǎ.', 'zhepianwenzhangzhuyaojiangxuexifangfa', '이 글은 주로 학습 방법을 다룹니다.']]],
+      [50, '비교의 부정 没有(méiyǒu) & 跟…一样', '~만큼 ~하지 않다(A 没有 B + 형용사)와 같다(一样)를 익힙니다.', 750, [['一样', 'yíyàng', 'yiyang', '같다'], ['不同', 'bùtóng', 'butong', '다르다'], ['水平', 'shuǐpíng', 'shuiping', '수준'], ['今天没有昨天那么热。', 'Jīntiān méiyǒu zuótiān nàme rè.', 'jintianmeiyouzuotiannamere', '오늘은 어제만큼 그렇게 덥지 않아요.']]],
+      [51, '추측·비유 好像(hǎoxiàng) & 像…一样', '~인 것 같다(好像)와 비유 표현으로 회화의 폭을 넓힙니다.', 770, [['好像', 'hǎoxiàng', 'haoxiang', '~인 것 같다'], ['可能', 'kěnéng', 'keneng', '아마도/가능하다'], ['决定', 'juédìng', 'jueding', '결정하다'], ['他好像已经回家了。', 'Tā hǎoxiàng yǐjīng huíjiā le.', 'tahaoxiangyijinghuijiale', '그는 이미 집에 간 것 같아요.']]],
+      [52, '시간 경과 除了…以外(chúle...yǐwài)', '~외에도(还/也)와 ~를 제외하고(都) 두 가지 용법을 구분합니다.', 790, [['除了', 'chúle', 'chule', '~외에'], ['以外', 'yǐwài', 'yiwai', '이외에'], ['而且', 'érqiě', 'erqie', '게다가'], ['除了汉语以外，我还会英语。', 'Chúle Hànyǔ yǐwài, wǒ hái huì Yīngyǔ.', 'chulehanyuyiwaiwohaihuiyingyu', '중국어 외에도 영어를 할 줄 알아요.']]],
+      [53, 'HSK 3급 빈출 유의어 구분 (刚才 vs 刚, 还是 vs 或者)', '시험과 독해에서 자주 헷갈리는 핵심 유의어를 명쾌하게 정리합니다.', 810, [['刚才', 'gāngcái', 'gangcai', '방금 전(명사)'], ['或者', 'huòzhě', 'huozhe', '또는(평서문)'], ['选择', 'xuǎnzé', 'xuanze', '선택하다'], ['我们可以坐地铁或者打车。', 'Wǒmen kěyǐ zuò dìtiě huòzhě dǎchē.', 'womenkeyizuoditiehuozhedache', '지하철을 타거나 택시를 탈 수 있어요.']]],
+      [54, '중자막 드라마 짧은 씬 정청 훈련', '일상 드라마 대사의 빠른 말투와 생략 표현에 귀를 뚫습니다.', 830, [['电视剧', 'diànshìjù', 'dianshiju', '드라마'], ['台词', 'táicí', 'taici', '대사'], ['自然', 'zìrán', 'ziran', '자연스럽다'], ['看电视剧对听力很有帮助。', 'Kàn diànshìjù duì tīnglì hěn yǒu bāngzhù.', 'kandianshijuduitinglihenyoubangzhu', '드라마를 보는 것은 듣기에 큰 도움이 돼요.']]],
+      [55, '병음 없이 뉴스 헤드라인·SNS 글 읽기', '실제 중국 SNS(샤오홍슈/웨이보) 스타일의 짧은 글을 해독합니다.', 840, [['生活', 'shēnghuó', 'shenghuo', '생활'], ['记录', 'jìlù', 'jilu', '기록하다'], ['体验', 'tǐyàn', 'tiyan', '체험하다'], ['记录每天的学习生活。', 'Jìlù měitiān de xuéxí shēnghuó.', 'jilumeitiandexuexishenghuo', '매일의 학습 생활을 기록합니다.']]],
+      [56, 'Phase 3 완료 평가 (HSK 3급 실전 모의)', '누적 850어휘 달성과 HSK 3급 수준 완성을 최종 검증합니다.', 850, [['目标', 'mùbiāo', 'mubiao', '목표'], ['完成', 'wánchéng', 'wancheng', '완성하다'], ['信心', 'xìnxīn', 'xinxin', '자신감'], ['我已经完成了第三阶段的目标！', 'Wǒ yǐjīng wánchéng le dì-sān jiēduàn de mùbiāo!', 'woyijingwanchengledisanjienduandemubiao', '3단계 목표를 이미 달성했어요!']]],
+
+      // Phase 4: Week 9~11 (Day 57~78) - HSK 4급 확장 & 실전 미디어 집중 훈련 (누적 1,200어휘)
+      [57, '고급 복문 1: 不但…而且… (뿐만 아니라 ~도)', 'HSK 4급 핵심 복문으로 논리적인 문장을 읽고 씁니다.', 870, [['不但', 'búdàn', 'budan', '~뿐만 아니라'], ['而且', 'érqiě', 'erqie', '게다가'], ['实用', 'shíyòng', 'shiyong', '실용적이다'], ['这个方法不但简单，而且很实用。', 'Zhège fāngfǎ búdàn jiǎndān, érqiě hěn shíyòng.', 'zhegefangfabudanjiandanerqiehenshiyong', '이 방법은 간단할 뿐만 아니라 실용적이에요.']]],
+      [58, '고급 복문 2: 既然…就… (기왕 ~한 바에는)', '이미 정해진 사실을 바탕으로 결론을 이끄는 既然…就…를 익힙니다.', 890, [['既然', 'jìrán', 'jiran', '기왕 ~한 바에는'], ['放弃', 'fàngqì', 'fangqi', '포기하다'], ['努力', 'nǔlì', 'nuli', '노력하다'], ['既然开始了，就不要放弃。', 'Jìrán kāishǐ le, jiù búyào fàngqì.', 'jirankaishilejiubuyaofangqi', '기왕 시작했으니 포기하지 마세요.']]],
+      [59, '고급 복문 3: 即使…也… (설령 ~하더라도)', '가정적 양보(即使…也…)로 중급 텍스트의 뉘앙스를 정확히 잡습니다.', 910, [['即使', 'jíshǐ', 'jishi', '설령 ~하더라도'], ['困难', 'kùnnan', 'kunnan', '어려움'], ['解决', 'jiějué', 'jiejue', '해결하다'], ['即使有困难，我们也能解决。', 'Jíshǐ yǒu kùnnan, wǒmen yě néng jiějué.', 'jishiyoukunnanwomenyenengjiejue', '설령 어려움이 있더라도 해결할 수 있어요.']]],
+      [60, '고급 복문 4: 无论…都… (무엇이든 관계없이)', '조건을 불문하고 결과가 같음을 나타내는 无论…都…를 익힙니다.', 930, [['无论', 'wúlùn', 'wulun', '~에 관계없이'], ['结果', 'jiéguǒ', 'jieguo', '결과'], ['过程', 'guòchéng', 'guocheng', '과정'], ['无论结果怎么样，过程都很重要。', 'Wúlùn jiéguǒ zěnmeyàng, guòchéng dōu hěn zhòngyào.', 'wulunjieguozenmeyangguochengdouhenzhongyao', '결과가 어떻든 과정이 중요해요.']]],
+      [61, 'HSK 4급 핵심 추상 명사 & 동사 (1)', '미디어·인터뷰에서 자주 쓰이는 의견·태도 어휘를 집중 암기합니다.', 950, [['看法', 'kànfǎ', 'kanfa', '견해, 생각'], ['态度', 'tàidu', 'taidu', '태도'], ['影响', 'yǐngxiǎng', 'yingxiang', '영향(을 미치다)'], ['你对这件事有什么看法？', 'Nǐ duì zhè jiàn shì yǒu shénme kànfǎ?', 'niduizhejianshiyoushenmekanfa', '이 일에 대해 어떤 생각이신가요?']]],
+      [62, '유튜브 지식·교양 클립 중자막 정독 (1)', '일상에서 한 단계 올라선 정보성 영상 스크립트를 정독합니다.', 970, [['效率', 'xiàolǜ', 'xiaolv', '효율'], ['提高', 'tígāo', 'tigao', '향상시키다'], ['专门', 'zhuānmén', 'zhuanmen', '전문적으로'], ['每天坚持能大大提高效率。', 'Měitiān jiānchí néng dàdà tígāo xiàolǜ.', 'meitianjianchinengdadatigaoxiaolv', '매일 꾸준히 하면 효율을 크게 높일 수 있어요.']]],
+      [63, '9주차 총복습 & 복문 작문 훈련', '이번 주에 배운 4대 복문을 조합해 5문장 자기 생각을 작성합니다.', 990, [['表达', 'biǎodá', 'biaoda', '표현하다'], ['想法', 'xiǎngfǎ', 'xiangfa', '생각'], ['清楚', 'qīngchu', 'qingchu', '명확하다'], ['我能用中文表达自己的想法了。', 'Wǒ néng yòng Zhōngwén biǎodá zìjǐ de xiǎngfǎ le.', 'wonengyongzhongwenbiaodazijidexiangfale', '중국어로 제 생각을 표현할 수 있게 됐어요.']]],
+      [64, 'HSK 4급 핵심 부사 (竟然/到底/毕竟/其实)', '화자의 감정과 논리를 드러내는 중급 필수 부사를 마스터합니다.', 1010, [['其实', 'qíshí', 'qishi', '사실은'], ['竟然', 'jìngrán', 'jingran', '뜻밖에도'], ['到底', 'dàodǐ', 'daodi', '도대체/결국'], ['其实中文没有想象中那么难。', 'Qíshí Zhōngwén méiyǒu xiǎngxiàng zhōng nàme nán.', 'qishizhongwenmeiyouxiangxiangzhongnamenan', '사실 중국어는 상상만큼 어렵지 않아요.']]],
+      [65, '구어체 관용어 & 축약 표현 (来不及/受不了)', '드라마와 예능에서 100% 나오는 원어민 구어체 표현을 익힙니다.', 1030, [['来不及', 'láibují', 'laibuji', '시간이 늦다/미치지 못하다'], ['受不了', 'shòubuliǎo', 'shoubuliao', '참을 수 없다'], ['差不多', 'chàbuduō', 'chabuduo', '거의 비슷하다'], ['快点儿，要来不及了！', 'Kuài diǎnr, yào láibují le!', 'kuaidianryaolaibujile', '서둘러요, 늦겠어요!']]],
+      [66, '중자막 인터뷰·토크쇼 섀도잉 훈련', '자연스러운 속도(1.0x)의 대화를 듣고 핵심 키워드를 받아적습니다.', 1050, [['采访', 'cǎifǎng', 'caifeng', '인터뷰'], ['经验', 'jīngyàn', 'jingyan', '경험'], ['建议', 'jiànyì', 'jianyi', '제안/조언'], ['你有什么好的学习建议吗？', 'Nǐ yǒu shénme hǎo de xuéxí jiànyì ma?', 'niyoushenmehaodexuexijianyima', '좋은 학습 조언이 있으신가요?']]],
+      [67, '짧은 중국어 뉴스 기사 읽기 (경제·IT·생활)', '문어체 표현과 4글자 사자성어 기초를 뉴스 문맥에서 익힙니다.', 1070, [['新闻', 'xīnwén', 'xinwen', '뉴스'], ['发展', 'fāzhǎn', 'fazhan', '발전하다'], ['技术', 'jìshù', 'jishu', '기술'], ['人工智能技术发展得非常快。', 'Réngōng zhìnéng jìshù fāzhǎn de fēicháng kuài.', 'rengongzhinengjishufazhandefeichangkuai', '인공지능 기술이 매우 빠르게 발전하고 있어요.']]],
+      [68, 'HSK 4급 핵심 사자성어(成语) 10선', '텍스트와 영상에서 자주 등장하는 실용 성어를 익힙니다.', 1090, [['一举两得', 'yì jǔ liǎng dé', 'yijuliangde', '일석이조'], ['半途而废', 'bàn tú ér fèi', 'bantuerfei', '중도 포기하다'], ['马马虎虎', 'mǎmǎhūhū', 'mamahuhu', '그럭저럭/대충'], ['学习语言不能半途而废。', 'Xuéxí yǔyán bù néng bàn tú ér fèi.', 'xuexiyuyanbunengbantuerfei', '언어 공부는 중도 포기하면 안 돼요.']]],
+      [69, '실전 독해 속도 올리기 (스키밍 & 스캐닝)', '모르는 단어가 있어도 문맥으로 뜻을 추론하며 빠르게 읽는 훈련을 합니다.', 1110, [['上下文', 'shàngxiàwén', 'shangxiawen', '문맥'], ['理解', 'lǐjiě', 'lijie', '이해하다'], ['速度', 'sùdù', 'sudu', '속도'], ['通过上下文可以理解生词。', 'Tōngguò shàngxiàwén kěyǐ lǐjiě shēngcí.', 'tongguoshangxiawenkeyilijieshengci', '문맥을 통해 새 단어를 이해할 수 있어요.']]],
+      [70, '10주차 총복습 & HSK 4급 실전 청해·독해', '누적 1,100어휘 돌파! 4급 실전 감각을 점검합니다.', 1120, [['总结', 'zǒngjié', 'zongjie', '정리하다'], ['发现', 'fāxiàn', 'faxian', '발견하다'], ['适应', 'shìyìng', 'shiying', '적응하다'], ['我已经适应了中文的语速。', 'Wǒ yǐjīng shìyìng le Zhōngwén de yǔsù.', 'woyijingshiyinglezhongwendeyusu', '중국어 말 속도에 이미 적응했어요.']]],
+      [71, '실전 미디어 몰입 1: 무자막 청해 → 중자막 확인', '같은 영상을 무자막 1회 → 중자막 1회 → 섀도잉 1회로 훈련합니다.', 1135, [['无字幕', 'wú zìmù', 'wuzimu', '무자막'], ['反复', 'fǎnfù', 'fanfu', '반복해서'], ['细节', 'xìjié', 'xijie', '세부 사항'], ['反复听能听出很多细节。', 'Fǎnfù tīng néng tīngchū hěn duō xìjié.', 'fanfutingnengtingchuhenduoxijie', '반복해서 들으면 많은 디테일이 들려요.']]],
+      [72, '실전 미디어 몰입 2: 에세이·칼럼 정독 & 요약', '관심 분야의 중국어 글을 읽고 3줄로 중국어 요약을 작성합니다.', 1150, [['观点', 'guāndiǎn', 'guandian', '관점'], ['支持', 'zhīchí', 'zhichi', '지지하다'], ['说明', 'shuōmíng', 'shuoming', '설명하다'], ['作者的观点非常明确。', 'Zuòzhě de guāndiǎn fēicháng míngquè.', 'zuozhedeguandianfeichangmingque', '저자의 관점이 매우 명확합니다.']]],
+      [73, '실전 회화 시뮬레이션: 여행·비즈니스·취미', '실제 중국인과 대화하듯 주제별 핵심 답변 패턴을 입으로 뱉어봅니다.', 1165, [['交流', 'jiāoliú', 'jiaoliu', '교류/소통하다'], ['介绍', 'jièshào', 'jieshao', '소개하다'], ['计划', 'jìhuà', 'jihua', '계획'], ['我计划今年去上海旅游。', 'Wǒ jìhuà jīnnián qù Shànghǎi lǚyóu.', 'wojihuajinnianqushanghailvyou', '올해 상하이로 여행 갈 계획이에요.']]],
+      [74, '오답노트 집중 소거 데이 (약점 완전 보완)', '그동안 쌓인 오답노트와 복습 필요 어휘를 0개로 줄이는 집중 복습일입니다.', 1175, [['错误', 'cuòwù', 'cuowu', '실수/오류'], ['改正', 'gǎizhèng', 'gaizheng', '고치다'], ['熟练', 'shúliàn', 'shulian', '숙련되다'], ['改正错误才能变得更熟练。', 'Gǎizhèng cuòwù cáinéng biànde gèng shúliàn.', 'gaizhengcuowucainengbiandegengshulian', '오류를 고쳐야 더 숙련될 수 있어요.']]],
+      [75, 'HSK 4급 종합 모의고사 (듣기 + 독해)', '실전 시간 배분에 맞춰 종합 문제를 풀고 약점을 체크합니다.', 1185, [['成绩', 'chéngjì', 'chengji', '성적'], ['满意', 'mǎnyì', 'manyi', '만족하다'], ['认真', 'rènzhēn', 'renzhen', '성실하게/진지하게'], ['我对自己的成绩很满意。', 'Wǒ duì zìjǐ de chéngjì hěn mǎnyì.', 'woduizijidechengjihenmanyi', '제 성적에 매우 만족해요.']]],
+      [76, '3개월 어휘 총점검 (1,200어휘 최종 스피드 퀴즈)', '핵심 어휘와 문장 패턴을 빠르게 훑으며 장기 기억으로 고정합니다.', 1195, [['记忆', 'jìyì', 'jiyi', '기억'], ['掌握', 'zhǎngwò', 'zhangwo', '완전히 익히다'], ['丰富', 'fēngfù', 'fengfu', '풍부하다'], ['我已经掌握了一千多个词。', 'Wǒ yǐjīng zhǎngwò le yìqiān duō gè cí.', 'woyijingzhangwoleyiqianduogeci', '이미 1,000개 이상의 단어를 마스터했어요.']]],
+      [77, '졸업 프로젝트: 중국어 1분 스피치 녹음', '3개월간의 학습 소감과 앞으로의 계획을 중국어로 1분간 녹음해 봅니다.', 1200, [['收获', 'shōuhuò', 'shouhuo', '수확/성과'], ['感谢', 'gǎnxiè', 'ganxie', '감사하다'], ['未来', 'wèilái', 'weilai', '미래'], ['这三个月我的收获非常大。', 'Zhè sān gè yuè wǒ de shōuhuò fēicháng dà.', 'zhesangeyuewodeshouhuofeichangda', '이 3개월간 제 수확이 정말 컸습니다.']]],
+      [78, '🎉 11주(78일) 스파르타 완주 & 최종 졸업 테스트', '234시간 대장정 완주! 최종 통과 테스트로 11주 과정을 마무리합니다.', 1200, [['成功', 'chénggōng', 'chenggong', '성공하다'], ['毕业', 'bìyè', 'biye', '졸업하다'], ['继续', 'jìxù', 'jixu', '계속하다'], ['恭喜你完成了十一周的中文挑战！', 'Gōngxǐ nǐ wánchéng le shíyī zhōu de Zhōngwén tiǎozhàn!', 'gongxiniwanchengleshiyizhoudezhongwentiaozhan', '11주 중국어 챌린지 완주를 축하합니다!']]]
+    ];
+
+    // Hydrate ANY day (1 ~ 78) into a complete, actionable 4-Step object
+    function getDayData(dayNum) {
+      const d = Math.max(1, Math.min(78, Number(dayNum) || 1));
+      const week = Math.ceil(d / 7);
+      const phase = PHASES.find(p => d >= p.range[0] && d <= p.range[1]) || PHASES[0];
+
+      if (DETAILED_DAYS[d]) {
+        const base = DETAILED_DAYS[d];
+        return {
+          day: d,
+          week,
+          phase,
+          vocabTarget: Math.round((d / 14) * 150),
+          ...base
+        };
+      }
+
+      // Build rich data for Days 15 ~ 78
+      const ext = EXTENDED_SYLLABUS.find(x => x[0] === d) || EXTENDED_SYLLABUS[0];
+      const [_, title, focus, vocabTarget, exprs] = ext;
+      const vocab = exprs.slice(0, 3).map(e => ({
+        zh: e[0], py: e[1], plain: e[2], ko: e[3], ex: exprs[3] ? `${exprs[3][0]} (${exprs[3][3]})` : ''
+      }));
+      const mainSentence = exprs[3] || exprs[0];
+      const shadowing = exprs.map(e => ({ zh: e[0], py: e[1], ko: e[3], targetReps: 5 }));
+      const reading = [
+        { zh: mainSentence[0], py: mainSentence[1], ko: mainSentence[3] },
+        ...exprs.slice(0, 2).map(e => ({ zh: `${e[0]} — ${e[3]}`, py: e[1], ko: `핵심 표현: ${e[3]}` }))
+      ];
+
+      // Auto-generate 3 concrete quiz questions from today's expressions
+      const quizzes = [
+        {
+          type: 'mcq',
+          q: `오늘의 핵심 표현 "${exprs[0][0]} (${exprs[0][1]})"의 뜻으로 알맞은 것은?`,
+          opts: [exprs[0][3], exprs[1][3], exprs[2][3], '모르겠음'],
+          ans: 0,
+          exp: `${exprs[0][0]}(${exprs[0][1]})의 뜻은 "${exprs[0][3]}"입니다.`
+        },
+        {
+          type: 'audio',
+          char: exprs[1][0],
+          q: '음성을 듣고 들리는 중국어 표현의 뜻을 고르세요.',
+          opts: [exprs[0][3], exprs[1][3], exprs[2][3], mainSentence[3]],
+          ans: 1,
+          exp: `방금 들린 표현은 ${exprs[1][0]}(${exprs[1][1]}: ${exprs[1][3]})입니다.`
+        },
+        {
+          type: 'mcq',
+          q: `"${mainSentence[3]}"에 해당하는 중국어 문장은?`,
+          opts: [exprs[0][0], exprs[1][0], mainSentence[0], exprs[2][0]],
+          ans: 2,
+          exp: `정답은 "${mainSentence[0]} (${mainSentence[1]})"입니다.`
+        }
+      ];
+
+      return {
+        day: d,
+        week,
+        phase,
+        vocabTarget,
+        title,
+        goal: focus,
+        showMiniLab: false,
+        checklist: [
+          `오늘의 핵심 주제(${title.split(':')[0]}) 원리 이해`,
+          `핵심 어휘·표현 ${exprs.length}개 암기 및 누적 ${vocabTarget}어휘 점검`,
+          `대표 문장 섀도잉 및 통과 테스트 80% 이상 달성`
+        ],
+        lessons: [
+          { h: `오늘의 핵심 포인트 (Day ${d})`, b: focus },
+          { h: '실전 적용 예문 분석', b: `${mainSentence[0]} (${mainSentence[1]}) → "${mainSentence[3]}". 문장의 어순과 핵심 키워드(${exprs[0][0]}, ${exprs[1][0]})의 쓰임을 소리 내어 읽으며 익히세요.` }
+        ],
+        vocab,
+        shadowing,
+        reading,
+        quizzes
+      };
+    }
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (localStorage)
+    // =========================================================================
+
+    function getDefaultState() {
+      return {
+        activeView: 'today', // 'today' | 'syllabus' | 'lab' | 'vault'
+        activeDay: 1,
+        activeStep: null, // null (mission overview) | 1 | 2 | 3 | 4
+        startDate: '2026-12-12',
+        totalStudyMinutes: 0,
+        streakDays: 1,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        // { '1': { s1: true, s2: false, s3: false, s4: false, score: 100 } }
+        dayProgress: {},
+        // { '1_0': 3 } shadowing rep counts
+        shadowReps: {},
+        // { '1_妈': true } mastered vocab keys
+        masteredVocab: {},
+        customVocab: [], // [{ zh, py, plain, ko, day }]
+        wrongAnswers: [] // [{ id, day, q, correctText, exp }]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateGlobalBars();
+      } catch (e) {
+        console.error('Save failed:', e);
+      }
+    }
+
+    function getDayProg(day) {
+      if (!state.dayProgress[day]) {
+        state.dayProgress[day] = { s1: false, s2: false, s3: false, s4: false, score: null };
+      }
+      return state.dayProgress[day];
+    }
+
+    function isDayCompleted(day) {
+      const p = state.dayProgress[day];
+      return p && p.s1 && p.s2 && p.s3 && p.s4;
+    }
+
+    function getCompletedStepsCount(day) {
+      const p = state.dayProgress[day];
+      if (!p) return 0;
+      return [p.s1, p.s2, p.s3, p.s4].filter(Boolean).length;
+    }
+
+    function getNextUncompletedStep(day) {
+      const p = getDayProg(day);
+      if (!p.s1) return 1;
+      if (!p.s2) return 2;
+      if (!p.s3) return 3;
+      if (!p.s4) return 4;
+      return 1;
+    }
+
+    function getCalendarDateForDay(dayNum) {
+      const parts = (state.startDate || '2026-12-12').split('-').map(Number);
+      const base = new Date(parts[0], (parts[1] || 12) - 1, parts[2] || 12);
+      base.setDate(base.getDate() + (dayNum - 1));
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${y}.${m}.${d} (${weekdays[base.getDay()]})`;
+    }
+
+    function getDDayToEnd() {
+      const parts = (state.startDate || '2026-12-12').split('-').map(Number);
+      const end = new Date(parts[0], (parts[1] || 12) - 1, parts[2] || 12);
+      end.setDate(end.getDate() + 78);
+      const now = new Date();
+      return Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24)));
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = { info: 'bg-slate-900', success: 'bg-emerald-600', warn: 'bg-amber-600', error: 'bg-rose-600' }[type] || 'bg-slate-900';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+      el.textContent = msg;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 3. AUDIO ENGINE (Web Speech API + Web Audio API Pitch Synth)
+    // =========================================================================
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function speakChinese(text, rate = 0.85, onEnd = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저는 음성 합성을 지원하지 않습니다.', 'warn');
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const zh = voices.find(v => v.lang.includes('zh-CN') || v.lang.includes('zh_CN')) || voices.find(v => v.lang.startsWith('zh'));
+        if (zh) utter.voice = zh;
+        if (onEnd) utter.onend = onEnd;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function playPitchContour(toneId) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const tone = TONES_DATA.find(t => t.id === toneId);
+      if (!tone) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
+      gain.gain.setValueAtTime(0.22, now + tone.duration - 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + tone.duration);
+      const f = tone.freqs;
+      if (f.length === 2) {
+        osc.frequency.setValueAtTime(f[0], now);
+        osc.frequency.linearRampToValueAtTime(f[1], now + tone.duration);
+      } else {
+        osc.frequency.setValueAtTime(f[0], now);
+        osc.frequency.linearRampToValueAtTime(f[1], now + tone.duration * 0.45);
+        osc.frequency.linearRampToValueAtTime(f[2], now + tone.duration);
+      }
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + tone.duration + 0.02);
+    }
+
+    // =========================================================================
+    // 4. STEP MINI-TIMER
+    // =========================================================================
+
+    let stepTimer = { stepNum: 1, remainingSec: 3600, running: false, intervalId: null };
+
+    function initStepTimer(stepNum) {
+      stopStepTimer();
+      const meta = STEP_META[stepNum - 1];
+      stepTimer.stepNum = stepNum;
+      stepTimer.remainingSec = meta.minutes * 60;
+    }
+
+    function toggleStepTimer() {
+      if (stepTimer.running) {
+        stopStepTimer();
+      } else {
+        stepTimer.running = true;
+        stepTimer.intervalId = setInterval(() => {
+          if (stepTimer.remainingSec > 0) {
+            stepTimer.remainingSec--;
+            const el = document.getElementById('mini-timer-clock');
+            if (el) el.textContent = formatMMSS(stepTimer.remainingSec);
+          } else {
+            stopStepTimer();
+            showToast(`Step ${stepTimer.stepNum} 목표 시간이 완료되었습니다!`, 'success');
+          }
+        }, 1000);
+      }
+      renderTodayView();
+    }
+
+    function stopStepTimer() {
+      stepTimer.running = false;
+      if (stepTimer.intervalId) {
+        clearInterval(stepTimer.intervalId);
+        stepTimer.intervalId = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & VIEW ROUTING
+    // =========================================================================
+
+    function renderNavigation() {
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeView === item.id;
+        return `
+          <button onclick="switchView('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              active ? 'bg-brand-50 text-brand-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }">
+            ${item.icon}<span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeView === item.id;
+        return `
+          <button onclick="switchView('${item.id}')"
+            class="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[11px] font-semibold transition ${
+              active ? 'text-brand-600' : 'text-slate-500'
+            }">
+            ${item.icon}<span class="mt-0.5">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateGlobalBars() {
+      let doneDays = 0;
+      for (let i = 1; i <= 78; i++) if (isDayCompleted(i)) doneDays++;
+      const pct = Math.round((doneDays / 78) * 100);
+      const bar = document.getElementById('sidebar-day-bar');
+      const txt = document.getElementById('sidebar-day-progress');
+      const mSub = document.getElementById('mobile-header-sub');
+      const mDday = document.getElementById('mobile-dday-badge');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${doneDays} / 78일`;
+      if (mSub) mSub.textContent = `Day ${state.activeDay} / 78 · ${getCalendarDateForDay(state.activeDay)}`;
+      if (mDday) mDday.textContent = `D-${getDDayToEnd()}`;
+    }
+
+    function switchView(viewId) {
+      stopStepTimer();
+      state.activeView = viewId;
+      if (viewId !== 'today') state.activeStep = null;
+      saveState();
+      renderNavigation();
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      if (viewId === 'today') renderTodayView();
+      if (viewId === 'syllabus') renderSyllabusView();
+      if (viewId === 'lab') renderLabView();
+      if (viewId === 'vault') renderVaultView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(dayNum, autoOpenOverview = true) {
+      stopStepTimer();
+      state.activeDay = Math.max(1, Math.min(78, Number(dayNum)));
+      if (autoOpenOverview) state.activeStep = null;
+      state.activeView = 'today';
+      resetStepTransientUI();
+      saveState();
+      renderNavigation();
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-today').classList.remove('hidden');
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openStep(stepNum) {
+      state.activeStep = stepNum;
+      initStepTimer(stepNum);
+      resetStepTransientUI();
+      saveState();
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeStepToOverview() {
+      stopStepTimer();
+      state.activeStep = null;
+      saveState();
+      renderTodayView();
+    }
+
+    function completeStepAndNext(stepNum) {
+      stopStepTimer();
+      const prog = getDayProg(state.activeDay);
+      const key = `s${stepNum}`;
+      if (!prog[key]) {
+        prog[key] = true;
+        state.totalStudyMinutes += STEP_META[stepNum - 1].minutes;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (state.lastStudyDate !== todayStr) {
+          state.streakDays += 1;
+          state.lastStudyDate = todayStr;
+        }
+      }
+      saveState();
+      if (stepNum < 4) {
+        showToast(`Step ${stepNum} 완료! 다음 단계로 이동합니다.`, 'success');
+        openStep(stepNum + 1);
+      } else {
+        showToast(`축하합니다! Day ${state.activeDay} 모든 미션을 완료했습니다!`, 'success');
+        closeStepToOverview();
+      }
+    }
+
+    // =========================================================================
+    // 6. VIEW 1: TODAY'S GUIDED FLOW & STEP WORKSPACES
+    // =========================================================================
+
+    let stepUI = {
+      // Step 1
+      flippedCard: {},
+      miniToneId: 1,
+      miniHalf3: false,
+      // Step 2
+      shadowSpeed: 0.85,
+      shadowLoop: false,
+      hidePinyin: false,
+      hideKorean: false,
+      isRecording: false,
+      recordedUrl: null,
+      // Step 3
+      typingIdx: 0,
+      typingDone: 0,
+      typingFeedback: null,
+      typingHint: false,
+      // Step 4
+      quizIdx: 0,
+      quizSelected: null,
+      quizScore: 0,
+      quizFinished: false
+    };
+
+    function resetStepTransientUI() {
+      stepUI.flippedCard = {};
+      stepUI.typingIdx = 0;
+      stepUI.typingDone = 0;
+      stepUI.typingFeedback = null;
+      stepUI.typingHint = false;
+      stepUI.quizIdx = 0;
+      stepUI.quizSelected = null;
+      stepUI.quizScore = 0;
+      stepUI.quizFinished = false;
+      stepUI.shadowLoop = false;
+    }
+
+    function renderTodayView() {
+      const container = document.getElementById('view-today');
+      const data = getDayData(state.activeDay);
+      const prog = getDayProg(state.activeDay);
+      const doneSteps = getCompletedStepsCount(state.activeDay);
+      const pct = Math.round((doneSteps / 4) * 100);
+      const nextStep = getNextUncompletedStep(state.activeDay);
+      const allDone = doneSteps === 4;
+
+      // If user is inside a specific Step Workspace
+      if (state.activeStep) {
+        container.innerHTML = renderStepWorkspace(data, state.activeStep);
+        return;
+      }
+
+      const masteredCount = Object.values(state.masteredVocab).filter(Boolean).length;
+      const totalHours = (state.totalStudyMinutes / 60).toFixed(1);
+
+      container.innerHTML = `
+        <!-- Top Hero Banner for Active Day -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-extrabold">Day ${data.day} / 78</span>
+              <span class="text-xs font-semibold text-slate-600">${getCalendarDateForDay(data.day)}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${data.phase.badge}">${data.week}주차 · ${data.phase.name.split('·')[0].trim()}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="selectDay(${data.day - 1})" ${data.day <= 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">← 이전 날</button>
+              <button onclick="selectDay(${data.day + 1})" ${data.day >= 78 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">다음 날 →</button>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">${data.title}</h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${data.goal}</p>
+          </div>
+
+          <!-- Today's Progress Bar -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-600">오늘의 4단계 미션 진행률</span>
+              <span class="text-brand-600">${pct}% (${doneSteps}/4 단계 완료)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- Primary CTA or Celebratory Banner -->
+          ${allDone ? `
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-extrabold text-emerald-800">🎉 Day ${data.day} 모든 학습을 완료했습니다!</p>
+                <p class="text-xs text-emerald-700 mt-0.5">정말 훌륭해요! 내일(Day ${Math.min(78, data.day + 1)}) 커리큘럼을 미리 확인하거나 바로 시작할 수 있습니다.</p>
+              </div>
+              ${data.day < 78 ? `
+                <button onclick="selectDay(${data.day + 1})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shrink-0 transition">
+                  Day ${data.day + 1} 시작하기 →
+                </button>
+              ` : ''}
+            </div>
+          ` : `
+            <button onclick="openStep(${nextStep})" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2">
+              <span>▶ 지금 바로 Step ${nextStep} (${STEP_META[nextStep - 1].short}) 시작하기</span>
+            </button>
+          `}
+
+          <!-- Compact Metrics Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-[11px] text-slate-500">목표 D-Day</p>
+              <p class="text-base font-extrabold text-accent-600 mt-0.5">D-${getDDayToEnd()}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-[11px] text-slate-500">연속 학습</p>
+              <p class="text-base font-extrabold text-amber-600 mt-0.5">${state.streakDays}일째</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-[11px] text-slate-500">누적 학습 시간</p>
+              <p class="text-base font-extrabold text-slate-900 mt-0.5">${totalHours}h <span class="text-xs font-normal text-slate-400">/ 234h</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-[11px] text-slate-500">마스터 어휘</p>
+              <p class="text-base font-extrabold text-emerald-600 mt-0.5">${masteredCount} <span class="text-xs font-normal text-slate-400">/ 1,200</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linear 4-Step Daily Mission Cards -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-extrabold text-slate-800">오늘의 3시간 순차 미션 (Step 1 → 4)</h3>
+            <span class="text-xs text-slate-500">누적 목표 어휘: ${data.vocabTarget}개</span>
+          </div>
+
+          ${STEP_META.map(step => {
+            const done = prog[step.key];
+            const isNext = !allDone && step.num === nextStep;
+            let detailHtml = '';
+            if (step.num === 1) {
+              detailHtml = `<ul class="mt-2 space-y-1 text-xs text-slate-600">${data.checklist.map(c => `<li class="flex items-start gap-1.5"><span class="text-brand-500 font-bold">•</span><span>${c}</span></li>`).join('')}</ul>`;
+            } else if (step.num === 2) {
+              const totalReps = data.shadowing.reduce((acc, s, i) => acc + (state.shadowReps[`${data.day}_${i}`] || 0), 0);
+              const targetReps = data.shadowing.reduce((acc, s) => acc + (s.targetReps || 5), 0);
+              detailHtml = `<p class="mt-1.5 text-xs text-slate-600">오늘 배정된 ${data.shadowing.length}개 음절/문장 따라 말하기 · 진행: <strong class="text-brand-600">${totalReps} / ${targetReps}회</strong></p>`;
+            } else if (step.num === 3) {
+              detailHtml = `<p class="mt-1.5 text-xs text-slate-600">오늘의 대화문 ${data.reading.length}문장 정독 + 필수 어휘 ${data.vocab.length}개 병음/간체자 타이핑</p>`;
+            } else if (step.num === 4) {
+              detailHtml = `<p class="mt-1.5 text-xs text-slate-600">80% 이상 통과 시 Day ${data.day} 완료 처리 ${prog.score !== null ? `· <strong class="text-emerald-600">최근 점수: ${prog.score}점</strong>` : ''}</p>`;
+            }
+
+            return `
+              <div class="bg-white rounded-2xl p-4 sm:p-5 border transition ${
+                done ? 'border-emerald-200 bg-emerald-50/20' : isNext ? 'border-brand-500 ring-2 ring-brand-100 shadow-sm' : 'border-slate-200'
+              }">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                      done ? 'bg-emerald-500 text-white' : isNext ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'
+                    }">
+                      ${done ? '✓' : step.num}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold ${done ? 'text-emerald-600' : 'text-brand-600'}">STEP ${step.num}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${step.minutes}분</span>
+                        ${done ? `<span class="text-[11px] font-bold text-emerald-600">완료됨</span>` : isNext ? `<span class="text-[11px] font-bold text-accent-600">지금 할 차례</span>` : ''}
+                      </div>
+                      <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${step.title}</h4>
+                      ${detailHtml}
+                    </div>
+                  </div>
+                  <button onclick="openStep(${step.num})"
+                    class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition ${
+                      isNext ? 'bg-brand-600 hover:bg-brand-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                    }">
+                    ${done ? '다시 복습하기' : step.btn}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // INTEGRATED STEP WORKSPACES (Step 1 ~ 4)
+    // -------------------------------------------------------------------------
+
+    function renderStepWorkspace(data, stepNum) {
+      const meta = STEP_META[stepNum - 1];
+      let bodyHtml = '';
+      if (stepNum === 1) bodyHtml = renderStep1Body(data);
+      if (stepNum === 2) bodyHtml = renderStep2Body(data);
+      if (stepNum === 3) bodyHtml = renderStep3Body(data);
+      if (stepNum === 4) bodyHtml = renderStep4Body(data);
+
+      return `
+        <!-- Sticky Step Header with Mini-Timer -->
+        <div class="sticky top-14 md:top-2 z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeStepToOverview()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← 미션 목록</button>
+            <div>
+              <p class="text-[11px] font-bold text-brand-600">Day ${data.day} · STEP ${stepNum} / 4</p>
+              <h3 class="text-sm font-extrabold text-slate-900 leading-tight">${meta.title}</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-mono text-xs font-bold">
+              <span>⏱</span>
+              <span id="mini-timer-clock">${formatMMSS(stepTimer.remainingSec)}</span>
+            </div>
+            <button onclick="toggleStepTimer()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+              stepTimer.running ? 'bg-amber-500 text-white' : 'bg-brand-600 text-white hover:bg-brand-700'
+            }">
+              ${stepTimer.running ? '일시정지' : '타이머 시작'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Body -->
+        <div class="space-y-5">
+          ${bodyHtml}
+        </div>
+
+        <!-- Bottom Action Bar -->
+        ${stepNum < 4 ? `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+            <p class="text-xs text-slate-500">이 단계의 학습을 마쳤다면 완료 처리하고 바로 다음 단계로 넘어가세요.</p>
+            <button onclick="completeStepAndNext(${stepNum})" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+              ✓ Step ${stepNum} 완료하고 Step ${stepNum + 1}로 →
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // STEP 1: Lesson + Mini Tone Lab (Week 1) + Today's Vocab Flip Cards
+    function toggleVocabFlip(idx) {
+      stepUI.flippedCard[idx] = !stepUI.flippedCard[idx];
+      renderTodayView();
+    }
+
+    function toggleVocabMaster(key) {
+      state.masteredVocab[key] = !state.masteredVocab[key];
+      saveState();
+      renderTodayView();
+    }
+
+    function renderStep1Body(data) {
+      const activeTone = TONES_DATA.find(t => t.id === stepUI.miniToneId) || TONES_DATA[0];
+      const svgPath = (activeTone.id === 3 && stepUI.miniHalf3) ? activeTone.halfPath : activeTone.path;
+
+      return `
+        <!-- Lesson Explanation Cards -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+          <div>
+            <span class="text-xs font-bold text-brand-600">핵심 이론 정리</span>
+            <h4 class="text-lg font-extrabold text-slate-900 mt-0.5">${data.title}</h4>
+          </div>
+          <div class="space-y-3">
+            ${data.lessons.map(l => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <h5 class="text-sm font-bold text-slate-900 mb-1">${l.h}</h5>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${l.b}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Embedded Mini Tone Lab for Week 1 -->
+        ${data.showMiniLab ? `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-slate-900">🎵 성조·음높이 미니 실험실</h4>
+              <button onclick="switchView('lab')" class="text-xs font-semibold text-brand-600 hover:underline">전체 발음 도감 열기 →</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${TONES_DATA.map(t => `
+                <button onclick="stepUI.miniToneId=${t.id}; renderTodayView(); speakChinese('${t.hanzi}', 0.75);"
+                  class="p-2 rounded-xl border text-center transition ${t.id === activeTone.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 border-slate-200 text-slate-800'}">
+                  <div class="text-[11px] font-bold">${t.name.split(' ')[0]}</div>
+                  <div class="font-zh text-base font-bold mt-0.5">${t.hanzi}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <svg viewBox="0 0 300 220" class="w-full h-36">
+                  ${[{y:30,l:'솔'},{y:70,l:'파'},{y:110,l:'미'},{y:150,l:'레'},{y:190,l:'도'}].map(g => `
+                    <line x1="35" y1="${g.y}" x2="275" y2="${g.y}" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                    <text x="5" y="${g.y+4}" font-size="11" fill="#64748B" font-weight="600">${g.l}</text>
+                  `).join('')}
+                  <path d="${svgPath}" fill="none" stroke="${activeTone.color}" stroke-width="6" stroke-linecap="round" class="pitch-path-animate"/>
+                </svg>
+              </div>
+              <div class="space-y-2.5">
+                <p class="text-sm font-bold text-slate-900">${activeTone.hanzi} (${activeTone.pinyin}) · ${activeTone.scale}</p>
+                <p class="text-xs text-slate-600 leading-relaxed">${activeTone.tip}</p>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="speakChinese('${activeTone.hanzi}', 0.7)" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔊 0.7x 원어민</button>
+                  <button onclick="playPitchContour(${activeTone.id})" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">🎹 음높이 가이드</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Today's Assigned Vocabulary Cards -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">오늘의 필수 어휘 (${data.vocab.length}개)</h4>
+              <p class="text-xs text-slate-500 mt-0.5">카드를 탭해서 뜻을 확인하고, 외운 단어는 '암기 완료'를 누르세요.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${data.vocab.map((v, idx) => {
+              const key = `${data.day}_${v.zh}`;
+              const mastered = !!state.masteredVocab[key];
+              const flipped = !!stepUI.flippedCard[idx];
+              return `
+                <div onclick="toggleVocabFlip(${idx})" class="cursor-pointer p-4 rounded-xl border transition select-none ${
+                  mastered ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50 hover:border-brand-300'
+                }">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-zh text-2xl font-bold text-slate-900">${v.zh}</span>
+                      <span class="text-sm font-semibold text-brand-600 ml-2">${v.py}</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); speakChinese('${v.zh}', 0.85)" class="p-2 rounded-lg bg-white border border-slate-200 text-brand-600 hover:border-brand-400">🔊</button>
+                  </div>
+                  ${flipped ? `
+                    <p class="text-sm font-bold text-slate-800 mt-2">${v.ko}</p>
+                    ${v.ex ? `<p class="text-xs text-slate-500 mt-1">${v.ex}</p>` : ''}
+                  ` : `
+                    <p class="text-xs text-slate-400 mt-2">탭하여 뜻과 예문 보기</p>
+                  `}
+                  <div class="mt-3 pt-2 border-t border-slate-200/70 flex justify-end">
+                    <button onclick="event.stopPropagation(); toggleVocabMaster('${key}')"
+                      class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${
+                        mastered ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }">
+                      ${mastered ? '✓ 암기 완료' : '암기 완료 표시'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // STEP 2: Listening & Shadowing + Rep Counter + Voice Recorder
+    let mediaRecorder = null;
+    let recChunks = [];
+
+    function incrementShadowRep(day, idx) {
+      const k = `${day}_${idx}`;
+      state.shadowReps[k] = (state.shadowReps[k] || 0) + 1;
+      saveState();
+      renderTodayView();
+    }
+
+    function playShadowItem(zh) {
+      const onEnd = () => {
+        if (stepUI.shadowLoop && state.activeStep === 2) {
+          setTimeout(() => speakChinese(zh, stepUI.shadowSpeed, onEnd), 700);
+        }
+      };
+      speakChinese(zh, stepUI.shadowSpeed, onEnd);
+    }
+
+    async function toggleStep2Record() {
+      if (stepUI.isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        stepUI.isRecording = false;
+        renderTodayView();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('이 브라우저에서는 마이크 녹음을 지원하지 않습니다.', 'warn');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recChunks, { type: 'audio/webm' });
+          if (stepUI.recordedUrl) URL.revokeObjectURL(stepUI.recordedUrl);
+          stepUI.recordedUrl = URL.createObjectURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+          renderTodayView();
+        };
+        mediaRecorder.start();
+        stepUI.isRecording = true;
+        renderTodayView();
+      } catch (e) {
+        showToast('마이크 권한을 허용해 주세요 (HTTPS 환경 필요).', 'error');
+      }
+    }
+
+    function renderStep2Body(data) {
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">오늘의 섀도잉 훈련 (${data.shadowing.length}개)</h4>
+              <p class="text-xs text-slate-500 mt-0.5">원어민 음성을 듣고 성조를 과장해서 따라 말한 뒤 '+1회'를 눌러 기록하세요.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="stepUI.shadowSpeed=0.7; renderTodayView();" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${stepUI.shadowSpeed===0.7 ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-600 border-slate-200'}">0.7x</button>
+              <button onclick="stepUI.shadowSpeed=1.0; renderTodayView();" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${stepUI.shadowSpeed===1.0 ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-600 border-slate-200'}">1.0x</button>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 cursor-pointer">
+                <input type="checkbox" ${stepUI.shadowLoop ? 'checked' : ''} onchange="stepUI.shadowLoop=this.checked; if(!this.checked) window.speechSynthesis.cancel(); renderTodayView();" /> 반복
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 cursor-pointer">
+                <input type="checkbox" ${stepUI.hidePinyin ? 'checked' : ''} onchange="stepUI.hidePinyin=this.checked; renderTodayView();" /> 병음 숨김
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 cursor-pointer">
+                <input type="checkbox" ${stepUI.hideKorean ? 'checked' : ''} onchange="stepUI.hideKorean=this.checked; renderTodayView();" /> 해석 숨김
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${data.shadowing.map((s, idx) => {
+              const reps = state.shadowReps[`${data.day}_${idx}`] || 0;
+              const target = s.targetReps || 5;
+              const reached = reps >= target;
+              return `
+                <div class="p-4 rounded-xl border ${reached ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p class="font-zh text-xl font-bold text-slate-900">${s.zh}</p>
+                    ${!stepUI.hidePinyin ? `<p class="text-xs font-semibold text-brand-600 mt-0.5">${s.py}</p>` : ''}
+                    ${!stepUI.hideKorean ? `<p class="text-xs text-slate-600 mt-0.5">${s.ko}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="playShadowItem('${s.zh.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">🔊 듣기</button>
+                    <button onclick="incrementShadowRep(${data.day}, ${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                      reached ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
+                    }">+1회 (${reps}/${target})</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Voice Recorder Box -->
+          <div class="p-4 rounded-xl bg-brand-50/60 border border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-brand-800">🎙 내 발음 녹음 & 비교</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">직접 녹음해서 원어민 성조와 비교해 보세요.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="toggleStep2Record()" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                stepUI.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-white border border-slate-300 text-slate-800 hover:bg-slate-50'
+              }">${stepUI.isRecording ? '⏹ 녹음 중지' : '🎙 녹음 시작'}</button>
+              ${stepUI.recordedUrl ? `<audio controls src="${stepUI.recordedUrl}" class="h-8 max-w-[210px]"></audio>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // STEP 3: Guided Reading + Pinyin-to-Hanzi Typing Drill
+    function normalizeText(s) {
+      return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+    }
+
+    function submitStep3Typing(e, dayNum) {
+      e.preventDefault();
+      const input = document.getElementById('step3-typing-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const data = getDayData(dayNum);
+      const target = data.vocab[stepUI.typingIdx % data.vocab.length];
+      const norm = normalizeText(val);
+      if (val === target.zh || norm === normalizeText(target.plain) || norm === normalizeText(target.py)) {
+        stepUI.typingDone++;
+        stepUI.typingFeedback = { ok: true, msg: `정답! ${target.zh} (${target.py})` };
+        speakChinese(target.zh, 0.9);
+        setTimeout(() => {
+          stepUI.typingIdx = (stepUI.typingIdx + 1) % data.vocab.length;
+          stepUI.typingFeedback = null;
+          stepUI.typingHint = false;
+          renderTodayView();
+        }, 900);
+      } else {
+        stepUI.typingFeedback = { ok: false, msg: '다시 시도해 보세요! 병음(예: nihao) 또는 간체자로 입력하세요.' };
+      }
+      renderTodayView();
+    }
+
+    function renderStep3Body(data) {
+      const target = data.vocab[stepUI.typingIdx % data.vocab.length];
+      return `
+        <!-- Guided Reading Passage -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-sm">
+          <h4 class="text-base font-extrabold text-slate-900">오늘의 텍스트 정독 (문장을 눌러 듣기)</h4>
+          <div class="space-y-2.5">
+            ${data.reading.map(r => `
+              <div onclick="speakChinese('${r.zh.replace(/'/g, "\\'")}', 0.85)" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-400 transition">
+                <p class="font-zh text-lg font-bold text-slate-900">${r.zh}</p>
+                <p class="text-xs font-semibold text-brand-600 mt-0.5">${r.py}</p>
+                <p class="text-xs text-slate-600 mt-0.5">${r.ko}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Pinyin / Hanzi Typing Drill -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">병음·간체자 타이핑 실전</h4>
+              <p class="text-xs text-slate-500 mt-0.5">병음(성조 없이, 예: nihao) 또는 중국어 키보드로 간체자(你好)를 입력하세요.</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">완료 ${stepUI.typingDone} / ${data.vocab.length}</span>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+            <p class="text-xs text-slate-500">다음 뜻의 중국어를 입력하세요</p>
+            <p class="text-2xl font-extrabold text-slate-900">${target.ko}</p>
+            <div class="flex justify-center gap-2">
+              <button onclick="speakChinese('${target.zh}', 0.85)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-brand-600">🔊 발음 듣기</button>
+              <button onclick="stepUI.typingHint=!stepUI.typingHint; renderTodayView();" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600">${stepUI.typingHint ? '힌트 숨기기' : '힌트 보기'}</button>
+            </div>
+            ${stepUI.typingHint ? `<p class="text-sm font-bold text-brand-600">${target.zh} · ${target.py} (${target.plain})</p>` : ''}
+
+            <form onsubmit="submitStep3Typing(event, ${data.day})" class="max-w-sm mx-auto flex gap-2 pt-2">
+              <input id="step3-typing-input" type="text" autocomplete="off" placeholder="병음 또는 간체자 입력..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-brand-500" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">확인</button>
+            </form>
+            ${stepUI.typingFeedback ? `<p class="text-sm font-bold ${stepUI.typingFeedback.ok ? 'text-emerald-600' : 'text-rose-600'}">${stepUI.typingFeedback.msg}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // STEP 4: Day-Specific Pass Quiz (80%+)
+    function selectStep4Option(optIdx) {
+      if (stepUI.quizSelected !== null) return;
+      const data = getDayData(state.activeDay);
+      const q = data.quizzes[stepUI.quizIdx];
+      stepUI.quizSelected = optIdx;
+      if (optIdx === q.ans) {
+        stepUI.quizScore++;
+      } else {
+        const exists = state.wrongAnswers.some(w => w.q === q.q && w.day === data.day);
+        if (!exists) {
+          state.wrongAnswers.unshift({
+            id: 'wa_' + Date.now(),
+            day: data.day,
+            q: q.q,
+            correctText: q.opts[q.ans],
+            exp: q.exp
+          });
+          saveState();
+        }
+      }
+      renderTodayView();
+    }
+
+    function nextStep4Quiz() {
+      const data = getDayData(state.activeDay);
+      if (stepUI.quizIdx < data.quizzes.length - 1) {
+        stepUI.quizIdx++;
+        stepUI.quizSelected = null;
+        renderTodayView();
+      } else {
+        stepUI.quizFinished = true;
+        const pct = Math.round((stepUI.quizScore / data.quizzes.length) * 100);
+        const prog = getDayProg(data.day);
+        prog.score = pct;
+        if (pct >= 80 && !prog.s4) {
+          prog.s4 = true;
+          state.totalStudyMinutes += 20;
+          showToast(`통과(${pct}점)! Step 4가 자동 완료되었습니다!`, 'success');
+        }
+        saveState();
+        renderTodayView();
+      }
+    }
+
+    function renderStep4Body(data) {
+      if (stepUI.quizFinished) {
+        const pct = Math.round((stepUI.quizScore / data.quizzes.length) * 100);
+        const passed = pct >= 80;
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm space-y-4">
+            <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center text-2xl font-extrabold ${
+              passed ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+            }">${pct}점</div>
+            <h4 class="text-xl font-extrabold text-slate-900">${passed ? `Day ${data.day} 테스트 통과! 🎉` : '아쉽네요! 80점 이상 통과입니다.'}</h4>
+            <p class="text-sm text-slate-600">${data.quizzes.length}문제 중 <strong>${stepUI.quizScore}문제</strong>를 맞혔습니다.</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button onclick="resetStepTransientUI(); renderTodayView();" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">다시 풀기</button>
+              <button onclick="closeStepToOverview()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">미션 홈으로 →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = data.quizzes[stepUI.quizIdx];
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>Day ${data.day} 통과 테스트 (${stepUI.quizIdx + 1} / ${data.quizzes.length})</span>
+            <span>80% 이상 통과</span>
+          </div>
+          <div class="space-y-3">
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${q.q}</h4>
+            ${q.type === 'audio' ? `
+              <button onclick="speakChinese('${q.char}', 0.8)" class="px-4 py-2.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 text-sm font-bold hover:bg-brand-100">🔊 음성 듣기</button>
+            ` : ''}
+          </div>
+          <div class="space-y-2.5">
+            ${q.opts.map((opt, idx) => {
+              let cls = 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800';
+              if (stepUI.quizSelected !== null) {
+                if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold';
+                else if (idx === stepUI.quizSelected) cls = 'border-rose-500 bg-rose-50 text-rose-800';
+                else cls = 'border-slate-200 bg-white text-slate-400';
+              }
+              return `
+                <button onclick="selectStep4Option(${idx})" ${stepUI.quizSelected !== null ? 'disabled' : ''}
+                  class="w-full text-left px-4 py-3.5 rounded-xl border text-sm transition ${cls}">
+                  <span class="font-bold mr-2">${idx + 1}.</span>${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${stepUI.quizSelected !== null ? `
+            <div class="p-4 rounded-xl ${stepUI.quizSelected === q.ans ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'} space-y-2">
+              <p class="text-sm font-bold ${stepUI.quizSelected === q.ans ? 'text-emerald-700' : 'text-rose-700'}">
+                ${stepUI.quizSelected === q.ans ? '정답입니다! 👏' : '오답입니다. 오답노트에 자동 저장되었습니다.'}
+              </p>
+              <p class="text-xs sm:text-sm text-slate-700">${q.exp}</p>
+              <button onclick="nextStep4Quiz()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                ${stepUI.quizIdx < data.quizzes.length - 1 ? '다음 문제 →' : '결과 확인'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: FULL 78-DAY SYLLABUS & CALENDAR
+    // =========================================================================
+
+    let syllabusPhaseFilter = 1;
+
+    function renderSyllabusView() {
+      const container = document.getElementById('view-syllabus');
+      const activePhase = PHASES.find(p => p.id === syllabusPhaseFilter) || PHASES[0];
+      const days = [];
+      for (let d = activePhase.range[0]; d <= activePhase.range[1]; d++) days.push(getDayData(d));
+
+      container.innerHTML = `
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">78일 전체 커리큘럼</h2>
+          <p class="text-sm text-slate-500 mt-1">11주(78일) 모든 날짜에 구체적인 미션이 배정되어 있습니다. 원하는 날짜를 눌러 바로 학습하세요.</p>
+        </div>
+
+        <!-- Phase Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          ${PHASES.map(p => `
+            <button onclick="syllabusPhaseFilter=${p.id}; renderSyllabusView();"
+              class="p-3 rounded-xl border text-left transition ${
+                p.id === syllabusPhaseFilter ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }">
+              <div class="text-[11px] font-bold ${p.id === syllabusPhaseFilter ? 'text-brand-100' : 'text-slate-400'}">${p.weeks} (Day ${p.range[0]}~${p.range[1]})</div>
+              <div class="text-xs font-extrabold mt-0.5 line-clamp-1">${p.name.split('·')[1].trim()}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Day List for Selected Phase -->
+        <div class="space-y-2.5">
+          ${days.map(d => {
+            const done = isDayCompleted(d.day);
+            const steps = getCompletedStepsCount(d.day);
+            const isCurrent = d.day === state.activeDay;
+            return `
+              <div class="bg-white rounded-2xl p-4 border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                isCurrent ? 'border-brand-500 ring-1 ring-brand-200' : done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'
+              }">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${done ? 'bg-emerald-100 text-emerald-700' : isCurrent ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">Day ${d.day}</span>
+                    <span class="text-xs text-slate-500 font-medium">${getCalendarDateForDay(d.day)}</span>
+                    <span class="text-[11px] text-slate-400">누적 ${d.vocabTarget}어휘</span>
+                    ${done ? `<span class="text-[11px] font-bold text-emerald-600">✓ 완료</span>` : steps > 0 ? `<span class="text-[11px] font-bold text-brand-600">${steps}/4 진행중</span>` : ''}
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900 mt-1">${d.title}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${d.goal}</p>
+                </div>
+                <button onclick="selectDay(${d.day})" class="px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                  isCurrent ? 'bg-brand-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                }">이 날짜 학습하기 →</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: TONE & PINYIN REFERENCE LAB
+    // =========================================================================
+
+    let refToneId = 1;
+    let refSpeed = 0.75;
+
+    function renderLabView() {
+      const container = document.getElementById('view-lab');
+      const activeTone = TONES_DATA.find(t => t.id === refToneId) || TONES_DATA[0];
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">성조·병음 도감</h2>
+            <p class="text-sm text-slate-500 mt-1">언제든 꺼내 보는 4성 음높이, 단운모 6개, 성모 21개 발음 레퍼런스입니다.</p>
+          </div>
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
+            <button onclick="refSpeed=0.75; renderLabView();" class="px-2.5 py-1 rounded-lg text-xs font-bold ${refSpeed===0.75?'bg-white text-brand-600 shadow-xs':'text-slate-600'}">0.75x</button>
+            <button onclick="refSpeed=1.0; renderLabView();" class="px-2.5 py-1 rounded-lg text-xs font-bold ${refSpeed===1.0?'bg-white text-brand-600 shadow-xs':'text-slate-600'}">1.0x</button>
+          </div>
+        </div>
+
+        <!-- 4 Tones Chart -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-5 gap-2">
+            ${TONES_DATA.map(t => `
+              <button onclick="refToneId=${t.id}; renderLabView(); speakChinese('${t.hanzi}', refSpeed);"
+                class="p-2.5 rounded-xl border text-center transition ${t.id===activeTone.id?'bg-slate-900 text-white border-slate-900':'bg-slate-50 border-slate-200'}">
+                <div class="text-xs font-bold">${t.name.split(' ')[0]}</div>
+                <div class="font-zh text-lg font-bold">${t.hanzi}</div>
+                <div class="text-[11px] opacity-75">${t.pinyin}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <svg viewBox="0 0 300 220" class="w-full h-44">
+                ${[{y:30,l:'솔(5)'},{y:70,l:'파(4)'},{y:110,l:'미(3)'},{y:150,l:'레(2)'},{y:190,l:'도(1)'}].map(g => `
+                  <line x1="40" y1="${g.y}" x2="275" y2="${g.y}" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                  <text x="5" y="${g.y+4}" font-size="11" fill="#64748B" font-weight="600">${g.l}</text>
+                `).join('')}
+                <path d="${activeTone.path}" fill="none" stroke="${activeTone.color}" stroke-width="6" stroke-linecap="round" class="pitch-path-animate"/>
+              </svg>
+            </div>
+            <div class="space-y-3">
+              <h3 class="text-lg font-extrabold text-slate-900">${activeTone.name} · ${activeTone.scale}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">${activeTone.tip}</p>
+              <div class="flex gap-2">
+                <button onclick="speakChinese('${activeTone.hanzi}', refSpeed)" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔊 원어민 발음</button>
+                <button onclick="playPitchContour(${activeTone.id})" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">🎹 음높이 가이드</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple Finals -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">단운모 6개 (클릭하여 발음 듣기)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${SIMPLE_FINALS.map(f => `
+              <button onclick="speakChinese('${f.char}', refSpeed)" class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-400 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg font-extrabold text-brand-700">${f.s}</span>
+                  <span class="text-xs text-slate-500">${f.ex}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">${f.tip}</p>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 21 Initials -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">성모 21개 사운드보드</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${INITIALS_21.map(g => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="text-xs font-bold text-slate-500 mb-2">${g.grp}</p>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${g.items.map(it => `
+                    <button onclick="speakChinese('${it.c}', refSpeed); showToast('${it.s} (${it.p}): ${it.t}', 'info');"
+                      class="py-2 px-1 rounded-lg bg-white border border-slate-200 hover:border-brand-500 text-center">
+                      <div class="text-sm font-extrabold text-slate-900">${it.s}</div>
+                      <div class="text-[10px] text-slate-400">${it.p}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: CUMULATIVE VOCAB VAULT & WRONG-ANSWER NOTEBOOK
+    // =========================================================================
+
+    let vaultTab = 'vocab'; // 'vocab' | 'wrong'
+
+    function addCustomVaultWord(e) {
+      e.preventDefault();
+      const zh = document.getElementById('v-zh').value.trim();
+      const py = document.getElementById('v-py').value.trim();
+      const ko = document.getElementById('v-ko').value.trim();
+      if (!zh || !py || !ko) {
+        showToast('간체자, 병음, 뜻을 모두 입력해 주세요.', 'warn');
+        return;
+      }
+      state.customVocab.unshift({ zh, py, plain: normalizeText(py), ko, day: '직접 추가' });
+      saveState();
+      showToast(`"${zh}" 단어가 저장되었습니다.`, 'success');
+      renderVaultView();
+    }
+
+    function removeWrongItem(id) {
+      state.wrongAnswers = state.wrongAnswers.filter(w => w.id !== id);
+      saveState();
+      showToast('오답노트에서 제거되었습니다.', 'info');
+      renderVaultView();
+    }
+
+    function renderVaultView() {
+      const container = document.getElementById('view-vault');
+      // Collect all vocab from Day 1..activeDay + customVocab
+      const learnedVocab = [];
+      for (let d = 1; d <= Math.max(14, state.activeDay); d++) {
+        const data = getDayData(d);
+        data.vocab.forEach(v => learnedVocab.push({ ...v, day: `Day ${d}`, key: `${d}_${v.zh}` }));
+      }
+      const allWords = [
+        ...state.customVocab.map((v, i) => ({ ...v, key: `c_${i}` })),
+        ...learnedVocab
+      ];
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">단어장 & 오답노트</h2>
+            <p class="text-sm text-slate-500 mt-1">누적 어휘를 복습하고 틀린 문제를 완벽히 소화하세요.</p>
+          </div>
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
+            <button onclick="vaultTab='vocab'; renderVaultView();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${vaultTab==='vocab'?'bg-white text-brand-600 shadow-xs':'text-slate-600'}">누적 단어장 (${allWords.length})</button>
+            <button onclick="vaultTab='wrong'; renderVaultView();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${vaultTab==='wrong'?'bg-white text-accent-600 shadow-xs':'text-slate-600'}">오답노트 (${state.wrongAnswers.length})</button>
+          </div>
+        </div>
+
+        ${vaultTab === 'vocab' ? `
+          <!-- Add Custom Word -->
+          <form onsubmit="addCustomVaultWord(event)" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="v-zh" type="text" placeholder="간체자 (예: 朋友)" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" />
+            <input id="v-py" type="text" placeholder="병음 (예: péngyou)" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" />
+            <input id="v-ko" type="text" placeholder="뜻 (예: 친구)" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">단어 추가</button>
+          </form>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${allWords.map(w => {
+              const m = !!state.masteredVocab[w.key];
+              return `
+                <div class="bg-white p-3.5 rounded-xl border ${m ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} flex items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-baseline gap-2">
+                      <span class="font-zh text-lg font-bold text-slate-900">${w.zh}</span>
+                      <span class="text-xs font-semibold text-brand-600">${w.py}</span>
+                      <span class="text-[10px] text-slate-400">${w.day}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5">${w.ko}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="speakChinese('${w.zh}', 0.85)" class="p-2 rounded-lg bg-slate-100 hover:bg-brand-50 text-brand-600 text-xs">🔊</button>
+                    <button onclick="state.masteredVocab['${w.key}']=!state.masteredVocab['${w.key}']; saveState(); renderVaultView();"
+                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${m ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                      ${m ? '✓' : '암기'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="space-y-3">
+            ${state.wrongAnswers.length === 0 ? `
+              <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">
+                현재 저장된 오답이 없습니다. Step 4 통과 테스트에서 틀린 문제가 자동으로 이곳에 모입니다!
+              </div>
+            ` : state.wrongAnswers.map(w => `
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-600">Day ${w.day}</span>
+                  <button onclick="removeWrongItem('${w.id}')" class="text-xs font-bold text-emerald-600 hover:underline">마스터 완료 ✓</button>
+                </div>
+                <p class="text-sm font-bold text-slate-900">${w.q}</p>
+                <p class="text-xs font-bold text-brand-600">정답: ${w.correctText}</p>
+                <p class="text-xs text-slate-600">${w.exp}</p>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // 10. SETTINGS & JSON BACKUP MODAL
+    // =========================================================================
+
+    function openSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      document.getElementById('setting-start-date').value = state.startDate || '2026-12-12';
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveStartDate() {
+      const val = document.getElementById('setting-start-date').value;
+      if (!val) return;
+      state.startDate = val;
+      saveState();
+      showToast(`시작 날짜가 ${val}로 변경되었습니다.`, 'success');
+      closeSettingsModal();
+      if (state.activeView === 'today') renderTodayView();
+      if (state.activeView === 'syllabus') renderSyllabusView();
+    }
+
+    function exportProgressJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mandarin_sparta_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('학습 기록 백업 파일이 다운로드되었습니다.', 'success');
+    }
+
+    function importProgressJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          showToast('학습 기록이 성공적으로 복원되었습니다!', 'success');
+          closeSettingsModal();
+          switchView('today');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showResetConfirm() {
+      const box = document.getElementById('reset-confirm-box');
+      box.innerHTML = `
+        <span class="text-xs font-bold text-rose-600">정말 초기화할까요?</span>
+        <div class="flex gap-1.5">
+          <button onclick="executeReset()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">네, 삭제</button>
+          <button onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+        </div>
+      `;
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      showToast('모든 학습 기록이 초기화되었습니다.', 'info');
+      closeSettingsModal();
+      switchView('today');
+    }
+
+    // =========================================================================
+    // 11. INIT
+    // =========================================================================
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+      renderNavigation();
+      updateGlobalBars();
+      switchView(state.activeView || 'today');
+    });
+  </script>
+</body>
+</html>
